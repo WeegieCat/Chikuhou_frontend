@@ -1,13 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { translator, type Language } from "../app/locale";
 import type { Coordinate } from "../routing/segment-gradients";
 import { mapPoint, mapsLibrary } from "./google-maps";
 
 export function RouteMap({
   path,
+  language = "ja",
+  visible = true,
 }: {
+  language?: Language;
+  visible?: boolean;
   path: readonly Coordinate[] | undefined;
 }) {
+  const t = translator(language);
   const host = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<google.maps.Map>();
   const [error, setError] = useState(false);
@@ -38,7 +44,7 @@ export function RouteMap({
   }, []);
 
   useEffect(() => {
-    if (!map || !path) return;
+    if (!map || !path || !visible) return;
     let active = true;
     let line: google.maps.Polyline | undefined;
     void mapsLibrary("maps")
@@ -62,7 +68,7 @@ export function RouteMap({
       active = false;
       line?.setMap(null);
     };
-  }, [map, path]);
+  }, [map, path, visible]);
 
   return (
     <div className="map-panel">
@@ -70,9 +76,17 @@ export function RouteMap({
         ref={host}
         className="map-host"
         role="region"
-        aria-label="ルート地図"
+        aria-label={t("ルート地図", "Route map", "경로 지도")}
       />
-      {error && <p className="map-error">地図を読み込めませんでした。</p>}
+      {error && (
+        <p className="map-error">
+          {t(
+            "地図を読み込めませんでした。",
+            "Could not load the map.",
+            "지도를 불러오지 못했습니다.",
+          )}
+        </p>
+      )}
     </div>
   );
 }

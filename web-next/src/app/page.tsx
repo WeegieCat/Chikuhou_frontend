@@ -1,5 +1,5 @@
-import { SearchScreen } from "../search/search-screen";
+import { AppScreen } from "./app-screen";
 
 export default function Home() {
-  return <SearchScreen />;
+  return <AppScreen />;
 }

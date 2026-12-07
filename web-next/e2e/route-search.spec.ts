@@ -91,6 +91,12 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await page.getByRole("button", { name: "詳細を閉じる" }).click();
   await expect(line).toHaveCount(1);
 
+  await page.getByRole("button", { name: "設定", exact: true }).click();
+  await page.getByRole("button", { name: "検索画面" }).click();
+  await expect(page.getByLabel("出発地")).toHaveValue("博多駅");
+  await expect(route).toContainText("大濠公園");
+  await expect(line).toHaveCount(1);
+
   await page.getByLabel("ステータス").selectOption("runner");
   await expect(route).toContainText("ウォーカーで検索");
   await page.getByLabel("目的地").fill("見つからない地点");
