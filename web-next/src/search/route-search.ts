@@ -31,6 +31,7 @@ export type RouteServices = {
 
 export class SearchError extends Error {}
 
+const maximumRouteDistanceM = 5_000;
 const requestTimeoutMs = 10_000;
 
 async function withRequestTimeout<T>(pending: Promise<T>): Promise<T> {
@@ -88,16 +89,25 @@ export async function searchRoute(
   if (result.data.length === 0)
     throw new SearchError("経路が見つかりませんでした。");
 
+  const validRoutes = result.data.flatMap((rawRoute) => {
+    const validated = routeSchema.safeParse(rawRoute);
+    return validated.success ? [validated.data] : [];
+  });
+  if (validRoutes.length === 0)
+    throw new SearchError("経路データを読み込めませんでした。");
+  const eligibleRoutes = validRoutes.filter(
+    ({ distanceM }) => distanceM <= maximumRouteDistanceM,
+  );
+  if (eligibleRoutes.length === 0)
+    throw new SearchError("5 km以内のルートが見つかりませんでした。");
+
   const useGradeWindows =
     input.status === "senior" || input.status === "stroller";
   const candidates = await Promise.allSettled(
-    result.data.map(async (rawRoute) => {
-      const validated = routeSchema.safeParse(rawRoute);
-      if (!validated.success) return undefined;
-      const route = validated.data;
+    eligibleRoutes.map(async (route) => {
       const samples = createElevationSamples(route.path, {
         spacingM: useGradeWindows ? 25 : 50,
-        maxPoints: useGradeWindows ? 160 : 100,
+        maxPoints: useGradeWindows ? 201 : 100,
       });
       if (samples.length < 2) return undefined;
 

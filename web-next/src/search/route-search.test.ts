@@ -91,3 +91,59 @@ it.each(["senior", "stroller"] as const)(
     });
   },
 );
+
+it("evaluates a route at 5 km and skips a longer candidate before fetching elevations", async () => {
+  const elevations = vi.fn(services.elevations);
+  const result = await searchRoute(input, {
+    ...services,
+    async directions() {
+      return [
+        { ...route, distanceM: 5001 },
+        { ...route, distanceM: 5000 },
+      ];
+    },
+    elevations,
+  });
+
+  expect(result.distanceM).toBe(5000);
+  expect(elevations).toHaveBeenCalledTimes(1);
+});
+
+it("reports the search limit without fetching elevations when every route is longer than 5 km", async () => {
+  const elevations = vi.fn(services.elevations);
+  await expect(
+    searchRoute(input, {
+      ...services,
+      async directions() {
+        return [{ ...route, distanceM: 5001 }];
+      },
+      elevations,
+    }),
+  ).rejects.toThrow("5 km以内のルートが見つかりませんでした。");
+
+  expect(elevations).not.toHaveBeenCalled();
+});
+
+it("allows up to 201 points for a senior route close to the distance limit", async () => {
+  const result = await searchRoute(
+    { ...input, status: "senior" },
+    {
+      ...services,
+      async directions() {
+        return [
+          {
+            ...route,
+            path: [
+              [0, 0],
+              [0, 0.04495],
+            ],
+            distanceM: 5000,
+          },
+        ];
+      },
+    },
+  );
+
+  expect(result.profile).toHaveLength(201);
+  expect(result.gradeWindow?.shortWindowM).toBe(25);
+});
