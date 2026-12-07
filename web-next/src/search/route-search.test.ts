@@ -77,3 +77,17 @@ it("keeps a valid candidate if another elevation response times out", async () =
     vi.useRealTimers();
   }
 });
+
+it.each(["senior", "stroller"] as const)(
+  "samples more densely and returns window metadata for %s",
+  async (status) => {
+    const result = await searchRoute({ ...input, status }, services);
+
+    expect(result.profile).toHaveLength(6);
+    expect(result.gradeWindow).toMatchObject({
+      shortWindowM: 25,
+      longWindowM: 50,
+      limitedResolution: false,
+    });
+  },
+);

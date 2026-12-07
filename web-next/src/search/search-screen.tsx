@@ -24,8 +24,8 @@ const statuses: Record<SearchStatus, string> = {
 const criteria: Record<SearchStatus, string> = {
   walker: "急な上り坂を避けることを優先",
   wheelchair: "急な上り坂を避けることを優先",
-  senior: "最も急な区間の勾配が緩いルートを優先",
-  stroller: "最も急な区間の勾配が緩いルートを優先",
+  senior: "短い急坂を優先し、同程度なら長く続く坂を比較",
+  stroller: "短い急坂を優先し、同程度なら長く続く坂を比較",
   runner: "上り勾配の合計が大きいルートを優先",
   traveler: "移動距離が短いルートを優先",
   bike: "自転車向けの経路を表示",
@@ -151,6 +151,21 @@ export function SearchScreen() {
                 {criteria[result.conditions.status]}
               </p>
               <RouteMetrics result={result} />
+              {result.gradeWindow && (
+                <p className="route-notes">
+                  勾配の評価幅は
+                  {result.gradeWindow.shortWindowM.toLocaleString("ja-JP", {
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  m と
+                  {result.gradeWindow.longWindowM.toLocaleString("ja-JP", {
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  m。
+                  {result.gradeWindow.limitedResolution &&
+                    "標高点の間隔や経路の長さに合わせて調整しています。"}
+                </p>
+              )}
               {result.warnings.length > 0 && (
                 <ul className="route-notes">
                   {result.warnings.map((warning, index) => (

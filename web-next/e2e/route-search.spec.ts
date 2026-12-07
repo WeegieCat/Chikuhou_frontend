@@ -130,4 +130,11 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(route).toContainText("福岡城跡");
   await expect(failure).toHaveCount(0);
   await expect(line).toHaveCount(1);
+
+  await page.getByLabel("ステータス").selectOption("senior");
+  await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(route).toContainText("シニアで検索");
+  await expect(route).toContainText(/勾配の評価幅は25 m\s*と50 m/);
+  await expect(route).toContainText("220 m");
+  await expect(line).toHaveCount(1);
 });

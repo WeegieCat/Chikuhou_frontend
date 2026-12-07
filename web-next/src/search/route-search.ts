@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  selectGentlerRoute,
+  type ElevationPoint,
+  type GradeWindowEvaluation,
+} from "../routing/grade-window";
 import { createElevationSamples } from "../routing/elevation-sampling";
 import {
   selectRecommendedRoute,
@@ -62,7 +67,8 @@ const elevationsSchema = z.array(z.number()).min(2);
 
 export type SearchResult = z.infer<typeof routeSchema> & {
   conditions: SearchInput;
-  profile: { distanceM: number; elevationM: number }[];
+  profile: ElevationPoint[];
+  gradeWindow?: GradeWindowEvaluation;
 };
 
 export async function searchRoute(
@@ -82,15 +88,16 @@ export async function searchRoute(
   if (result.data.length === 0)
     throw new SearchError("経路が見つかりませんでした。");
 
-  // The operational sampling limit will be reviewed against real API timings.
-  const pointLimit = 100;
+  const useGradeWindows =
+    input.status === "senior" || input.status === "stroller";
   const candidates = await Promise.allSettled(
     result.data.map(async (rawRoute) => {
       const validated = routeSchema.safeParse(rawRoute);
       if (!validated.success) return undefined;
       const route = validated.data;
       const samples = createElevationSamples(route.path, {
-        maxPoints: pointLimit,
+        spacingM: useGradeWindows ? 25 : 50,
+        maxPoints: useGradeWindows ? 160 : 100,
       });
       if (samples.length < 2) return undefined;
 
@@ -124,7 +131,9 @@ export async function searchRoute(
   const recommendation =
     input.status === "bike"
       ? usable[0]
-      : selectRecommendedRoute(usable, input.status);
+      : useGradeWindows
+        ? selectGentlerRoute(usable)
+        : selectRecommendedRoute(usable, input.status);
   if (!recommendation)
     throw new SearchError("標高データを取得できませんでした。");
   return recommendation;
