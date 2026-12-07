@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { type RouteServices, searchRoute } from "./route-search";
 
 const route = {
@@ -56,4 +56,24 @@ it("reports a distinct error if the directions service finds no routes", async (
       },
     }),
   ).rejects.toThrow("経路が見つかりませんでした。");
+});
+
+it("keeps a valid candidate if another elevation response times out", async () => {
+  vi.useFakeTimers();
+  try {
+    const elevations = vi
+      .fn(services.elevations)
+      .mockImplementationOnce(() => new Promise(() => {}));
+    const search = searchRoute(input, {
+      ...services,
+      async directions() {
+        return [{ ...route, distanceM: 90 }, route];
+      },
+      elevations,
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(search).resolves.toMatchObject({ distanceM: 111 });
+  } finally {
+    vi.useRealTimers();
+  }
 });

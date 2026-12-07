@@ -26,6 +26,26 @@ export type RouteServices = {
 
 export class SearchError extends Error {}
 
+const requestTimeoutMs = 10_000;
+
+async function withRequestTimeout<T>(pending: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(
+          new SearchError(
+            "通信がタイムアウトしました。もう一度お試しください。",
+          ),
+        );
+      }, requestTimeoutMs);
+    });
+    return await Promise.race([pending, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const coordinate = z.tuple([
   z.number().min(-90).max(90),
   z.number().min(-180).max(180),
@@ -55,7 +75,7 @@ export async function searchRoute(
   ]);
   const bike = input.status === "bike";
   const result = routesSchema.safeParse(
-    await services.directions(origin, destination, bike),
+    await withRequestTimeout(services.directions(origin, destination, bike)),
   );
   if (!result.success)
     throw new SearchError("経路データを読み込めませんでした。");
@@ -75,7 +95,9 @@ export async function searchRoute(
       if (samples.length < 2) return undefined;
 
       const parsed = elevationsSchema.safeParse(
-        await services.elevations(samples.map(({ point }) => point)),
+        await withRequestTimeout(
+          services.elevations(samples.map(({ point }) => point)),
+        ),
       );
       if (!parsed.success || parsed.data.length !== samples.length)
         return undefined;
@@ -113,7 +135,7 @@ async function resolveLocation(
   address: string,
   label: string,
 ) {
-  const raw = await services.geocode(address);
+  const raw = await withRequestTimeout(services.geocode(address));
   if (raw === undefined)
     throw new SearchError(`${label}が見つかりませんでした。`);
   const result = coordinate.safeParse(raw);

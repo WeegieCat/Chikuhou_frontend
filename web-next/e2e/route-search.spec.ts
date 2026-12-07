@@ -26,6 +26,12 @@ test("shows one route and keeps the previous result after a failed search", asyn
         class LatLngBounds { extend() {} }
         class Geocoder {
           async geocode({ address }) {
+            if (address === "通信失敗") throw new Error("Fixture network failure");
+            if (address === "遅い地点") return new Promise(resolve => {
+              window.finishDelayedGeocode = () => resolve({
+                results: [{ geometry: { location: coordinate(0, 0.002) } }]
+              });
+            });
             return { results: address === "見つからない地点" ? [] : [
               { geometry: { location: coordinate(0, address === "博多駅" ? 0 : 0.002) } },
             ] };
@@ -59,6 +65,7 @@ test("shows one route and keeps the previous result after a failed search", asyn
     }),
   );
 
+  await page.clock.install();
   await page.goto("/");
   await expect(page.getByTestId("maps-ready")).toBeAttached();
   await page.getByRole("button", { name: "ルート検索" }).click();
@@ -100,4 +107,27 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(line).toHaveCount(1);
   await expect(line).toHaveAttribute("data-mid-latitude", "0.001");
   await expect(failure).toHaveCount(0);
+
+  await page.getByLabel("目的地").fill("通信失敗");
+  await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(failure).toContainText("通信に失敗しました。");
+  await expect(route).toContainText("大濠公園");
+
+  await page.getByLabel("目的地").fill("遅い地点");
+  await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(page.getByRole("button", { name: "検索中…" })).toBeDisabled();
+  await page.waitForFunction(() => Reflect.has(window, "finishDelayedGeocode"));
+  await page.clock.runFor(10_100);
+  await expect(failure).toContainText("通信がタイムアウトしました。");
+  await expect(page.getByLabel("目的地")).toHaveValue("遅い地点");
+  await expect(route).toContainText("大濠公園");
+
+  await page.getByLabel("目的地").fill("福岡城跡");
+  await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(route).toContainText("福岡城跡");
+  await page.evaluate(() => Reflect.get(window, "finishDelayedGeocode")());
+  await page.clock.runFor(1000);
+  await expect(route).toContainText("福岡城跡");
+  await expect(failure).toHaveCount(0);
+  await expect(line).toHaveCount(1);
 });
