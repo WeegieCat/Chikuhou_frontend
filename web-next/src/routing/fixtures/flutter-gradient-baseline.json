@@ -1,0 +1,70 @@
+{
+  "sourceCommit": "e8e97d5838915295103f8086a8f42317d6f5964a",
+  "routes": [
+    {
+      "id": "flat",
+      "points": [
+        [0, 0],
+        [0.001, 0.001],
+        [0, 0.002]
+      ],
+      "elevationsM": [0, 0, 0],
+      "distanceM": 314.50674664764915,
+      "gradientsPct": [0, 0],
+      "scores": {
+        "walker": 0,
+        "wheelchair": 0,
+        "senior": 0,
+        "stroller": 0,
+        "runner": 0,
+        "traveler": 314.50674664764915
+      }
+    },
+    {
+      "id": "gentle",
+      "points": [
+        [0, 0],
+        [0, 0.001],
+        [0, 0.002]
+      ],
+      "elevationsM": [0, 5, 0],
+      "distanceM": 222.38985328911753,
+      "gradientsPct": [4.496608029593652, -4.496608029593652],
+      "scores": {
+        "walker": 20.219483771806107,
+        "wheelchair": 20.219483771806107,
+        "senior": 4.496608029593652,
+        "stroller": 4.496608029593652,
+        "runner": -4.496608029593652,
+        "traveler": 222.38985328911753
+      }
+    },
+    {
+      "id": "steep",
+      "points": [
+        [0, 0],
+        [0, 0.001],
+        [0, 0.002]
+      ],
+      "elevationsM": [0, 15, 0],
+      "distanceM": 222.38985328911753,
+      "gradientsPct": [13.489824088780955, -13.489824088780955],
+      "scores": {
+        "walker": 181.9753539462549,
+        "wheelchair": 181.9753539462549,
+        "senior": 13.489824088780955,
+        "stroller": 13.489824088780955,
+        "runner": -13.489824088780955,
+        "traveler": 222.38985328911753
+      }
+    }
+  ],
+  "winners": {
+    "walker": "flat",
+    "wheelchair": "flat",
+    "senior": "flat",
+    "stroller": "flat",
+    "runner": "steep",
+    "traveler": "gentle"
+  }
+}
