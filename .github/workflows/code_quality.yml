@@ -1,24 +1,26 @@
 name: Check and test the source code
+
 on:
- pull_request:
-  branches:
-   - main
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
- test:
-  name: Check the source code
-  runs-on: windows-latest
-  steps:
-   - uses: actions/checkout@v3
-   - uses: subosito/flutter-action@v2.3.0
-     with:
-      flutter-version: '3.24.5'
-   - name: Install packages
-     run: flutter pub get
-   - name: Inject API keys
-     shell: bash
-     run: |
-       sed -i "s|__GOOGLE_MAPS_API_KEY__|${{ secrets.GOOGLE_MAPS_API_KEY }}|g" web/index.html
-   - name: Linter
-     run: flutter analyze
-   - name: Test
-     run: flutter test
+  test:
+    name: Check the source code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.32.8"
+      - name: Prepare local test assets
+        run: cp .env.example .env
+      - name: Install packages
+        run: flutter pub get
+      - name: Linter
+        run: flutter analyze
+      - name: Test
+        run: flutter test
