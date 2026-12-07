@@ -1,9 +1,9 @@
-type Coordinate = readonly [latitude: number, longitude: number];
+export type Coordinate = readonly [latitude: number, longitude: number];
 
 const earthRadiusM = 6_371_000;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
-function distanceM(start: Coordinate, end: Coordinate): number {
+export function distanceM(start: Coordinate, end: Coordinate): number {
   const [startLat, startLng] = start;
   const [endLat, endLng] = end;
   const latitudeDelta = toRadians(endLat - startLat);
@@ -13,7 +13,12 @@ function distanceM(start: Coordinate, end: Coordinate): number {
     Math.cos(toRadians(startLat)) *
       Math.cos(toRadians(endLat)) *
       Math.sin(longitudeDelta / 2) ** 2;
-  return 2 * earthRadiusM * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const haversine = Math.min(1, a);
+  return (
+    2 *
+    earthRadiusM *
+    Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine))
+  );
 }
 
 export function segmentGradients(
