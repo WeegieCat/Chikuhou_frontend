@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { translator, type Language, type Translation } from "../app/locale";
 import type { Coordinate } from "../routing/segment-gradients";
 import { RouteMap } from "../search/route-map";
@@ -13,31 +13,109 @@ const titles = {
   calories: ["消費カロリー", "Calorie calculator", "칼로리 계산기"],
 } satisfies Record<string, Translation>;
 
+const descriptions = {
+  radar: [
+    "雨雲の動きを地図で見る",
+    "Track rain clouds on the map",
+    "지도에서 강수 구름의 움직임을 확인하세요",
+  ],
+  marathon: [
+    "コースの地図・距離・高低差を見る",
+    "See course maps, distances, and elevation",
+    "코스 지도, 거리와 고도를 확인하세요",
+  ],
+  calories: [
+    "運動の種類・時間・体重から計算する",
+    "Estimate calories by activity, time, and weight",
+    "운동 종류, 시간, 체중으로 소비량을 계산하세요",
+  ],
+} satisfies Record<keyof typeof titles, Translation>;
+
+const icons = {
+  radar:
+    "M6 15h12a3.5 3.5 0 0 0 0-7h-1a5.5 5.5 0 0 0-10.5 1.5H6a2.75 2.75 0 0 0 0 5.5zM8 18l-1 2m5-2-1 2m5-2-1 2",
+  marathon:
+    "M4 19c4 0 4-5 8-5h3a3 3 0 0 0 0-6h-2m-6 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10 9a2 2 0 1 0 4 0 2 2 0 0 0-4 0z",
+  calories:
+    "M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8h8m-7 4h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01",
+} satisfies Record<keyof typeof titles, string>;
+
 export function Features({ language }: { language: Language }) {
   const [tool, setTool] = useState<keyof typeof titles>();
+  const lastTool = useRef<keyof typeof titles | undefined>(undefined);
+  const heading = useRef<HTMLHeadingElement>(null);
   const t = translator(language);
-  return (
-    <section className="tool-pane">
-      <h2>{t("サブ機能", "Tools", "도구")}</h2>
-      <div
-        className="app-nav"
-        role="group"
-        aria-label={t("機能を選ぶ", "Choose a tool", "도구 선택")}
+
+  useEffect(() => {
+    if (tool) {
+      heading.current?.focus();
+    } else if (lastTool.current) {
+      document.getElementById(`feature-${lastTool.current}`)?.focus();
+      lastTool.current = undefined;
+    }
+  }, [tool]);
+
+  if (tool) {
+    return (
+      <section
+        className="tool-pane feature-detail"
+        aria-labelledby="feature-title"
       >
+        <button
+          className="feature-back"
+          type="button"
+          onClick={() => setTool(undefined)}
+        >
+          <span aria-hidden="true">←</span>{" "}
+          {t("サブ機能一覧へ戻る", "Back to tools", "도구 목록으로 돌아가기")}
+        </button>
+        <h2 id="feature-title" ref={heading} tabIndex={-1}>
+          {t(...titles[tool])}
+        </h2>
+        {tool === "radar" && <RainRadar language={language} />}
+        {tool === "marathon" && <Marathon language={language} />}
+        {tool === "calories" && <Calories language={language} />}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      className="feature-directory"
+      aria-labelledby="feature-directory-title"
+    >
+      <h2 id="feature-directory-title">{t("サブ機能", "Tools", "도구")}</h2>
+      <ul className="feature-list">
         {(Object.keys(titles) as (keyof typeof titles)[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={tool === key}
-            onClick={() => setTool(key)}
-          >
-            {t(...titles[key])}
-          </button>
+          <li key={key}>
+            <button
+              id={`feature-${key}`}
+              type="button"
+              aria-labelledby={`feature-label-${key}`}
+              aria-describedby={`feature-description-${key}`}
+              onClick={() => {
+                lastTool.current = key;
+                setTool(key);
+              }}
+            >
+              <span className="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d={icons[key]} />
+                </svg>
+              </span>
+              <span className="feature-copy">
+                <strong id={`feature-label-${key}`}>{t(...titles[key])}</strong>
+                <span id={`feature-description-${key}`}>
+                  {t(...descriptions[key])}
+                </span>
+              </span>
+              <span className="feature-chevron" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          </li>
         ))}
-      </div>
-      {tool === "radar" && <RainRadar language={language} />}
-      {tool === "marathon" && <Marathon language={language} />}
-      {tool === "calories" && <Calories language={language} />}
+      </ul>
     </section>
   );
 }
@@ -121,6 +199,7 @@ function Calories({ language }: { language: Language }) {
   const [result, setResult] = useState<number>();
   return (
     <form
+      aria-labelledby="feature-title"
       onSubmit={(event) => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
@@ -134,7 +213,6 @@ function Calories({ language }: { language: Language }) {
       }}
     >
       <fieldset>
-        <legend>{t(...titles.calories)}</legend>
         <label className="field">
           {t("運動の種類", "Activity", "운동 종류")}
           <select name="activity">

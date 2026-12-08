@@ -34,17 +34,23 @@ test("guest preferences persist and the feature screens work", async ({
   await page.getByLabel("言語").selectOption("en");
   await page.getByRole("combobox", { name: "Status" }).selectOption("runner");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await page.getByRole("button", { name: "Rain radar" }).click();
+  const radar = page.getByRole("button", { name: "Rain radar" });
+  const backToTools = page.getByRole("button", { name: "Back to tools" });
+  await radar.click();
+  await expect(page.getByRole("heading", { name: "Rain radar" })).toBeFocused();
   await expect(page.getByText("Could not retrieve radar data.")).toBeVisible();
   retrying = true;
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByRole("slider")).toHaveValue("1");
   await page.getByRole("slider").fill("0");
   await expect(page.getByRole("slider")).toHaveValue("0");
+  await backToTools.click();
+  await expect(radar).toBeFocused();
   await page.getByRole("button", { name: "Marathon courses" }).click();
   await expect(page.getByText("5.2 km")).toBeVisible();
   await page.getByLabel("Choose a course").selectOption("iizuka_hill");
   await expect(page.getByText("8.7 km")).toBeVisible();
+  await backToTools.click();
   await page.getByRole("button", { name: "Calorie calculator" }).click();
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
   await expect(

@@ -282,13 +282,6 @@ select {
   overflow-wrap: anywhere;
 }
 
-.app-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.app-nav button,
 .secondary-action {
   border: 1px solid currentColor;
   border-radius: 8px;
@@ -304,12 +297,6 @@ select {
   border: 1px solid #d4e0d7;
   border-radius: 16px;
 }
-.tool-pane > .app-nav {
-  margin-bottom: 16px;
-}
-.tool-pane .app-nav button[aria-pressed="true"] {
-  background: #e0f1e6;
-}
 .tool-pane .map-host {
   height: clamp(260px, 52dvh, 540px);
 }
@@ -323,4 +310,86 @@ select {
   flex-wrap: wrap;
   gap: 10px;
   margin-block: 12px;
+}
+
+.feature-directory {
+  width: min(100% - 32px, 620px);
+  margin: clamp(24px, 7vh, 72px) auto;
+}
+.feature-directory h2,
+.feature-detail h2 {
+  font-size: clamp(22px, 3vw, 29px);
+  line-height: 1.25;
+  margin: 0 0 18px;
+}
+.feature-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.feature-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+  padding: 13px;
+  min-height: 76px;
+  border: 1px solid #d4e0d7;
+  border-radius: 14px;
+  background: #fff;
+  color: #17382b;
+}
+.feature-list button:hover {
+  background: #eef7ed;
+  border-color: #75a68a;
+}
+.feature-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #e4f1e6;
+  color: #22603f;
+}
+.feature-icon svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.feature-copy {
+  display: grid;
+  gap: 4px;
+}
+.feature-copy > span {
+  font-size: 13px;
+  color: #496455;
+}
+.feature-chevron {
+  color: #32735a;
+  font-size: 24px;
+  line-height: 1;
+}
+.feature-detail {
+  width: min(100% - 32px, 760px);
+}
+.feature-back {
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 8px;
+  color: #245b3c;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+.feature-back:hover {
+  background: #e4f1e6;
 }
