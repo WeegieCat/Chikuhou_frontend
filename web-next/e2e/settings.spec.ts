@@ -28,8 +28,9 @@ test("guest preferences persist and the feature screens work", async ({
     },
   );
   await page.goto("/");
+  await page.getByRole("button", { name: "検索を開く" }).click();
   await page.getByLabel("出発地").fill("新飯塚駅");
-  await page.getByRole("button", { name: "設定", exact: true }).click();
+  await page.getByRole("button", { name: "メニュー", exact: true }).click();
   await page.getByLabel("言語").selectOption("en");
   await page.getByRole("combobox", { name: "Status" }).selectOption("runner");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
@@ -49,9 +50,10 @@ test("guest preferences persist and the feature screens work", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "110.3 kcal" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Search screen" }).click();
+  await page.getByRole("button", { name: "Home", exact: true }).click();
   await expect(page.getByLabel("Origin")).toHaveValue("新飯塚駅");
   await page.reload();
+  await page.getByRole("button", { name: "Open search" }).click();
   await expect(page.getByLabel("Origin")).toHaveValue("");
   await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue(
     "runner",
@@ -75,8 +77,9 @@ test.describe("Firebase Emulator", () => {
       route.abort(),
     );
     await page.goto("/");
+    await page.getByRole("button", { name: "検索を開く" }).click();
     await page.getByLabel("出発地").fill("新飯塚駅");
-    await page.getByRole("button", { name: "設定", exact: true }).click();
+    await page.getByRole("button", { name: "メニュー", exact: true }).click();
     await page.getByLabel("言語").selectOption("en");
     await page.getByRole("combobox", { name: "Status" }).selectOption("runner");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -102,7 +105,9 @@ test.describe("Firebase Emulator", () => {
         (route) => route.abort(),
       );
       await second.goto("/");
-      await second.getByRole("button", { name: "設定", exact: true }).click();
+      await second
+        .getByRole("button", { name: "メニュー", exact: true })
+        .click();
       await second.getByLabel("メールアドレス").fill(email);
       await second.getByLabel("パスワード", { exact: true }).fill(password);
       await second
@@ -117,7 +122,7 @@ test.describe("Firebase Emulator", () => {
       await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue(
         "runner",
       );
-      await page.getByRole("button", { name: "Search screen" }).click();
+      await page.getByRole("button", { name: "Home", exact: true }).click();
       await expect(page.getByLabel("Origin")).toHaveValue("新飯塚駅");
     } finally {
       await other.close();
@@ -152,7 +157,7 @@ test.describe("Firebase Emulator", () => {
         route.abort(),
       );
       await page.goto("/");
-      await page.getByRole("button", { name: "設定", exact: true }).click();
+      await page.getByRole("button", { name: "メニュー", exact: true }).click();
       await page.getByLabel("言語").selectOption("en");
       await page
         .getByRole("combobox", { name: "Status" })
@@ -182,7 +187,7 @@ test.describe("Firebase Emulator", () => {
       );
 
       await page.reload();
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
       await expect(transferError).toBeVisible();
       await expect(retry).toBeEnabled();
 

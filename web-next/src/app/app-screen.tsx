@@ -8,10 +8,16 @@ import { SearchScreen } from "../search/search-screen";
 import { Features } from "../features/features";
 import { statusLabels, translator } from "./locale";
 
+const navigationIcons = {
+  settings: "M4 6h16M4 12h16M4 18h16",
+  features: "M7 18h11a4 4 0 0 0 0-8h-1a5 5 0 0 0-9.8-1A4.5 4.5 0 0 0 7 18z",
+  search: "m3 11 9-8 9 8M6 10v10h4v-6h4v6h4V10",
+  status:
+    "M13 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6 12l3-4 4-1 2 4 3 1M12 8l-2 6 4 3 1 4m-5-7-3 6",
+} as const;
+
 export function AppScreen() {
-  const [view, setView] = useState<"search" | "features" | "settings">(
-    "search",
-  );
+  const [view, setView] = useState<keyof typeof navigationIcons>("search");
   const settings = useSettings();
   const { language, status } = settings.preferences;
   const t = translator(language);
@@ -30,115 +36,116 @@ export function AppScreen() {
   }
 
   const tabs = {
-    search: t("ルート検索", "Route search", "경로 검색"),
+    settings: t("メニュー", "Menu", "메뉴"),
     features: t("サブ機能", "Tools", "도구"),
-    settings: t("設定", "Settings", "설정"),
+    search: t("ホーム", "Home", "홈"),
+    status: t("ステータス", "Status", "이동 유형"),
   };
 
   return (
     <main className="search-shell">
       <header className="brand">
-        <h1>
-          Arukeru<span>{t("アルケール", "", "아루케루")}</span>
-        </h1>
-        <nav
-          className="app-nav"
-          aria-label={t("メインメニュー", "Main menu", "주 메뉴")}
-        >
-          {(Object.keys(tabs) as (keyof typeof tabs)[]).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              aria-label={
-                tab === "search"
-                  ? t("検索画面", "Search screen", "검색 화면")
-                  : undefined
-              }
-              aria-current={view === tab ? "page" : undefined}
-              onClick={() => setView(tab)}
-            >
-              {tabs[tab]}
-            </button>
-          ))}
-        </nav>
+        <h1>{t("アルケール", "Arukeru", "아루케루")}</h1>
       </header>
-      {saveError && (
-        <p role="alert">
-          {t(
-            "設定を保存できませんでした。",
-            "Settings could not be saved.",
-            "설정을 저장하지 못했습니다.",
-          )}
-        </p>
-      )}
-      <div hidden={view !== "search"}>
-        <SearchScreen
-          visible={view === "search"}
-          language={language}
-          status={status}
-          changeStatus={(status) => void change({ status })}
-          settingsBusy={
-            !settings.authReady ||
-            Boolean(settings.account?.loading || settings.account?.failed)
-          }
-        />
-      </div>
-      {view === "features" && <Features language={language} />}
-      {view === "settings" && (
-        <section className="tool-pane">
-          <h2>{tabs.settings}</h2>
-          <fieldset
-            disabled={
+      <div className="app-content">
+        {saveError && (
+          <p role="alert">
+            {t(
+              "設定を保存できませんでした。",
+              "Settings could not be saved.",
+              "설정을 저장하지 못했습니다.",
+            )}
+          </p>
+        )}
+        <div className="home-view" hidden={view !== "search"}>
+          <SearchScreen
+            visible={view === "search"}
+            language={language}
+            status={status}
+            changeStatus={(status) => void change({ status })}
+            settingsBusy={
               !settings.authReady ||
-              settings.account?.loading ||
-              settings.account?.failed
+              Boolean(settings.account?.loading || settings.account?.failed)
             }
-          >
-            <legend>
-              {t(
-                "表示・検索設定",
-                "Display and search preferences",
-                "화면 및 검색 설정",
+          />
+        </div>
+        {view === "features" && <Features language={language} />}
+        {(view === "settings" || view === "status") && (
+          <section className="tool-pane">
+            <h2>{tabs[view]}</h2>
+            <fieldset
+              disabled={
+                !settings.authReady ||
+                settings.account?.loading ||
+                settings.account?.failed
+              }
+            >
+              <legend>
+                {t(
+                  "表示・検索設定",
+                  "Display and search preferences",
+                  "화면 및 검색 설정",
+                )}
+              </legend>
+              {view === "settings" && (
+                <label className="field">
+                  {t("言語", "Language", "언어")}
+                  <select
+                    value={language}
+                    onChange={(event) =>
+                      void change({
+                        language: event.target.value as Preferences["language"],
+                      })
+                    }
+                  >
+                    {languages.map((value, index) => (
+                      <option key={value} value={value}>
+                        {["日本語", "English", "한국어"][index]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
-            </legend>
-            <label className="field">
-              {t("言語", "Language", "언어")}
-              <select
-                value={language}
-                onChange={(event) =>
-                  void change({
-                    language: event.target.value as Preferences["language"],
-                  })
-                }
-              >
-                {languages.map((value, index) => (
-                  <option key={value} value={value}>
-                    {["日本語", "English", "한국어"][index]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              {t("ステータス", "Status", "이동 유형")}
-              <select
-                value={status}
-                onChange={(event) =>
-                  void change({
-                    status: event.target.value as Preferences["status"],
-                  })
-                }
-              >
-                {Object.entries(statusLabels).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {t(...label)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </fieldset>
-          <AccountPanel settings={settings} />
-        </section>
-      )}
+              <label className="field">
+                {t("ステータス", "Status", "이동 유형")}
+                <select
+                  value={status}
+                  onChange={(event) =>
+                    void change({
+                      status: event.target.value as Preferences["status"],
+                    })
+                  }
+                >
+                  {Object.entries(statusLabels).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {t(...label)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </fieldset>
+            {view === "settings" && <AccountPanel settings={settings} />}
+          </section>
+        )}
+      </div>
+      <nav
+        className="bottom-nav"
+        aria-label={t("メインメニュー", "Main menu", "주 메뉴")}
+      >
+        {(Object.keys(tabs) as (keyof typeof tabs)[]).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            aria-current={view === tab ? "page" : undefined}
+            onClick={() => setView(tab)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={navigationIcons[tab]} />
+            </svg>
+            {tabs[tab]}
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }

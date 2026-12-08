@@ -65,6 +65,7 @@ export function SearchScreen({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const [details, setDetails] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,8 +121,27 @@ export function SearchScreen({
         </div>
       )}
       <div className="search-layout">
-        <RouteMap path={result?.path} language={language} visible={visible} />
+        <RouteMap
+          home
+          path={result?.path}
+          language={language}
+          visible={visible}
+        />
+        <button
+          className="search-toggle"
+          type="button"
+          aria-expanded={panelOpen}
+          aria-controls="search-pane"
+          onClick={() => setPanelOpen(!panelOpen)}
+        >
+          <span aria-hidden="true">{panelOpen ? "×" : "↓"}</span>
+          {panelOpen
+            ? t("検索を閉じる", "Close search", "검색 닫기")
+            : t("検索を開く", "Open search", "검색 열기")}
+        </button>
         <section
+          id="search-pane"
+          hidden={!panelOpen}
           className="search-pane"
           aria-label={t(
             "ルート検索と結果",

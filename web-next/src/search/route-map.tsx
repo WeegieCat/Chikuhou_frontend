@@ -8,9 +8,11 @@ export function RouteMap({
   path,
   language = "ja",
   visible = true,
+  home = false,
 }: {
   language?: Language;
   visible?: boolean;
+  home?: boolean;
   path: readonly Coordinate[] | undefined;
 }) {
   const t = translator(language);
@@ -27,7 +29,9 @@ export function RouteMap({
           setMap(
             new Map(host.current, {
               center: { lat: 33.5902, lng: 130.4017 },
-              zoom: 14,
+              zoom: home ? 13 : 14,
+              zoomControl: true,
+              fullscreenControl: home,
               streetViewControl: false,
               mapTypeControl: false,
             }),
@@ -41,7 +45,7 @@ export function RouteMap({
     return () => {
       active = false;
     };
-  }, []);
+  }, [home]);
 
   useEffect(() => {
     if (!map || !path || !visible) return;

@@ -67,7 +67,20 @@ test("shows one route and keeps the previous result after a failed search", asyn
 
   await page.clock.install();
   await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "メインメニュー" });
+  await expect(nav.getByRole("button")).toHaveText([
+    "メニュー",
+    "サブ機能",
+    "ホーム",
+    "ステータス",
+  ]);
+  await expect(nav.getByRole("button", { name: "ホーム" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByLabel("出発地")).toBeHidden();
   await expect(page.getByTestId("maps-ready")).toBeAttached();
+  await page.getByRole("button", { name: "検索を開く" }).click();
   await page.getByRole("button", { name: "ルート検索" }).click();
   await expect(page.getByText("出発地を入力してください。")).toBeVisible();
   await expect(page.getByText("目的地を入力してください。")).toBeVisible();
@@ -91,13 +104,25 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await page.getByRole("button", { name: "詳細を閉じる" }).click();
   await expect(line).toHaveCount(1);
 
-  await page.getByRole("button", { name: "設定", exact: true }).click();
-  await page.getByRole("button", { name: "検索画面" }).click();
+  await page.getByRole("button", { name: "メニュー", exact: true }).click();
+  await page.getByRole("button", { name: "ホーム", exact: true }).click();
   await expect(page.getByLabel("出発地")).toHaveValue("博多駅");
   await expect(route).toContainText("大濠公園");
   await expect(line).toHaveCount(1);
+  await page.getByRole("button", { name: "検索を閉じる" }).click();
+  await expect(route).toBeHidden();
+  await expect(line).toHaveCount(1);
+  await page.getByRole("button", { name: "検索を開く" }).click();
+  await expect(route).toBeVisible();
 
-  await page.getByLabel("ステータス").selectOption("runner");
+  await nav.getByRole("button", { name: "ステータス" }).click();
+  await page
+    .getByRole("combobox", { name: "ステータス" })
+    .selectOption("runner");
+  await nav.getByRole("button", { name: "ホーム" }).click();
+  await expect(page.getByRole("combobox", { name: "ステータス" })).toHaveValue(
+    "runner",
+  );
   await expect(route).toContainText("ウォーカーで検索");
   await page.getByLabel("目的地").fill("見つからない地点");
   await page.getByRole("button", { name: "ルート検索" }).click();

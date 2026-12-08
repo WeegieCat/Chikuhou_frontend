@@ -24,31 +24,95 @@ button:disabled {
   opacity: 0.65;
 }
 .search-shell {
-  max-width: 1440px;
-  margin: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
 }
 .brand {
-  padding: 14px 24px;
-  background: #103d2d;
+  padding: 8px 16px;
+  background: #20891f;
   color: #fff;
+  text-align: center;
 }
 .brand h1 {
   font-size: 24px;
   margin: 0;
-  letter-spacing: -0.035em;
 }
-.brand span {
-  font-size: 12px;
-  margin-inline-start: 12px;
-  color: #c9dfd0;
-  letter-spacing: normal;
+.app-content {
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+}
+.home-view,
+.search-layout {
+  height: 100%;
 }
 .search-layout {
+  position: relative;
+  isolation: isolate;
+}
+.search-layout > .map-panel {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.search-layout > .map-panel > .map-host {
+  height: 100%;
+}
+.search-toggle {
+  position: absolute;
+  z-index: 1;
+  bottom: 28px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  padding: 8px 12px;
+  background: #fffef9;
+  color: #554298;
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: 0 2px 9px #25203835;
+}
+.search-toggle span {
+  font-size: 20px;
+}
+.bottom-nav {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 370px);
-  gap: 20px;
-  padding: 20px;
-  align-items: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #faf5fc;
+  color: #5d5664;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid #e4dce8;
+}
+.bottom-nav button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 53px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 12px;
+}
+.bottom-nav button[aria-current="page"] {
+  color: #6048a1;
+  font-weight: 750;
+}
+.bottom-nav svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .map-panel {
   min-width: 0;
@@ -70,8 +134,17 @@ button:disabled {
   padding: 12px;
 }
 .search-pane {
-  display: grid;
-  gap: 14px;
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 54px;
+  width: min(370px, calc(100% - 72px));
+  max-height: calc(100% - 88px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.search-pane > * + * {
+  margin-top: 10px;
 }
 form,
 .result {
@@ -135,7 +208,7 @@ select {
 .failure {
   position: fixed;
   z-index: 2;
-  inset: 12px 12px auto;
+  inset: 60px 12px auto;
   margin-inline: auto;
   max-width: 440px;
   display: flex;
@@ -197,24 +270,12 @@ select {
   font-size: 11px;
 }
 @media (max-width: 740px) {
-  .search-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-  }
-  .map-panel,
   .search-pane {
-    width: 100%;
-  }
-  .map-host {
-    height: clamp(235px, 36dvh, 350px);
-  }
-  .brand {
-    padding: 10px 16px;
+    left: 12px;
+    width: auto;
+    max-height: min(68%, calc(100% - 88px));
   }
 }
-
 .route-notes {
   font-size: 12px;
   color: #496455;
@@ -234,10 +295,6 @@ select {
   padding: 7px 12px;
   color: inherit;
   background: transparent;
-}
-.app-nav button[aria-current="page"] {
-  color: #103d2d;
-  background: #e0f1e6;
 }
 .tool-pane {
   max-width: 760px;
