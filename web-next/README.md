@@ -21,3 +21,19 @@ npx --yes firebase-tools@15.38.1 emulators:start --project demo-arukeru --only a
 手動で試す場合は `.env.local` の `NEXT_PUBLIC_FIREBASE_USE_EMULATORS` を `1` にしてから開発サーバーを起動する。自動検証は、エミュレーターを起動した状態で `FIREBASE_TEST_EMULATORS=1 npm run test:e2e` を実行する。
 
 本番では Firebase Web アプリの公開クライアント設定を `.env.example` にある Firebase 変数に指定し、Email/Password 認証を有効にする。Firestore の既存ルールに `firestore.rules` の設定用ルールを統合する。既存のルール全体を上書きする必要はない。
+
+## Capacitor の地図表示を検証する
+
+Android Studio と JDK 21 がある環境で Android、macOS と Xcode がある環境で iOS を実行する。検証用アプリ ID は `com.weegiecat.arukeru.preview`。生成先は `web-next/android` と `web-next/ios`。
+
+```sh
+npm ci
+npm run build
+npx cap add android
+npx cap add ios --packagemanager SPM
+npx cap sync
+```
+
+各プラットフォームの追加は初回のみ。対象 OS のプロジェクトだけを追加してもよい。以降は Web 版を変更したら再ビルドして同期し、`npx cap open android` または `npx cap open ios` で起動する。地図の表示後、ルート検索から線と勾配グラフが表示されることを確認する。
+
+同梱した Web 版の地図が Maps キーのウェブサイト制限により拒否された場合は、キーで許可済みの検証用 HTTPS サイトをネイティブ WebView から開き、表示を切り分ける。たとえば `ARUKERU_NATIVE_PREVIEW_URL=https://preview.example.com npx cap sync android` を実行してから検証ビルドを起動する。環境変数を外して再度同期すると、同梱した静的ファイルを使う設定に戻る。HTTPS サイトでの検証結果と同梱版の検証結果は別々に記録する。
