@@ -517,10 +517,23 @@ select {
 .feature-detail {
   width: min(100% - 32px, 760px);
 }
+.feature-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.feature-heading h2 {
+  margin: 0;
+}
 .feature-back {
-  min-height: 44px;
-  margin-bottom: 12px;
-  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
   color: #245b3c;
   background: transparent;
   border: 0;

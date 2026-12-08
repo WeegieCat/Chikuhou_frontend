@@ -61,17 +61,23 @@ export function Features({ language }: { language: Language }) {
         className="tool-pane feature-detail"
         aria-labelledby="feature-title"
       >
-        <button
-          className="feature-back"
-          type="button"
-          onClick={() => setTool(undefined)}
-        >
-          <span aria-hidden="true">←</span>{" "}
-          {t("サブ機能一覧へ戻る", "Back to tools", "도구 목록으로 돌아가기")}
-        </button>
-        <h2 id="feature-title" ref={heading} tabIndex={-1}>
-          {t(...titles[tool])}
-        </h2>
+        <div className="feature-heading">
+          <button
+            className="feature-back"
+            type="button"
+            aria-label={t(
+              "サブ機能一覧へ戻る",
+              "Back to tools",
+              "도구 목록으로 돌아가기",
+            )}
+            onClick={() => setTool(undefined)}
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+          <h2 id="feature-title" ref={heading} tabIndex={-1}>
+            {t(...titles[tool])}
+          </h2>
+        </div>
         {tool === "radar" && <RainRadar language={language} />}
         {tool === "marathon" && <Marathon language={language} />}
         {tool === "calories" && <Calories language={language} />}

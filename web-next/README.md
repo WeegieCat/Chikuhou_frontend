@@ -8,6 +8,10 @@ Node.js 24 を使用する。
 
 `npm test` は計算の単体テストを実行する。`npx playwright install chromium` の後に `npm run test:e2e` を実行すると、外部 API をテスト用レスポンスに差し替えて検索画面を検証できる。
 
+## 雨雲レーダーのデータ出典
+
+[気象庁の雨雲の動き](https://www.jma.go.jp/bosai/nowc/) のデータを地図に重ねて表示している。
+
 ## 認証と設定同期
 
 Firebase 未設定の環境でも、ゲストは検索とサブ機能を使える。ゲストの言語とステータスはこのブラウザに保存する。アカウントの設定は `arukeruSettings/{uid}` に保存し、別端末でも復元する。

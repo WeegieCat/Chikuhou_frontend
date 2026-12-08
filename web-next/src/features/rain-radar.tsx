@@ -223,12 +223,6 @@ export function RainRadar({ language }: { language: Language }) {
       ) : (
         <p role="status">{t("読み込み中…", "Loading…", "불러오는 중…")}</p>
       )}
-      <p>
-        {t("出典", "Source", "출처")}{" "}
-        <a href="https://www.jma.go.jp/bosai/nowc/">
-          {t("気象庁", "Japan Meteorological Agency", "일본 기상청")}
-        </a>
-      </p>
     </section>
   );
 }

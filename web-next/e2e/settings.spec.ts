@@ -38,6 +38,10 @@ test("guest preferences persist and the feature screens work", async ({
   const radar = page.getByRole("button", { name: "Rain radar" });
   const backToTools = page.getByRole("button", { name: "Back to tools" });
   await radar.click();
+  await expect(backToTools).toHaveText("←");
+  await expect(
+    page.getByRole("link", { name: "Japan Meteorological Agency" }),
+  ).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Rain radar" })).toBeFocused();
   await expect(page.getByText("Could not retrieve radar data.")).toBeVisible();
   retrying = true;
