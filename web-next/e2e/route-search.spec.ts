@@ -83,9 +83,9 @@ test("shows one route and keeps the previous result after a failed search", asyn
   const openSearch = page.getByRole("button", { name: "検索を開く" });
   await expect(openSearch).toHaveText("↓");
   await openSearch.click();
-  await expect(
-    page.getByRole("dialog", { name: "複数ルート検索" }),
-  ).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "複数ルート検索" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("combobox")).toHaveCount(0);
   await page.getByRole("button", { name: "ルート検索" }).click();
   await expect(page.getByText("出発地を入力してください。")).toBeVisible();
   await expect(page.getByText("目的地を入力してください。")).toBeVisible();
@@ -98,6 +98,9 @@ test("shows one route and keeps the previous result after a failed search", asyn
   const failure = page
     .getByRole("alert")
     .filter({ hasText: "検索に失敗しました" });
+  await expect(dialog).toBeHidden();
+  await expect(line).toHaveCount(1);
+  await openSearch.click();
   await expect(route).toContainText("220 m");
   await expect(route).toContainText("4 分");
   await expect(line).toHaveCount(1);
@@ -134,9 +137,6 @@ test("shows one route and keeps the previous result after a failed search", asyn
   ).not.toBeChecked();
   await nav.getByRole("button", { name: "ホーム" }).click();
   await openSearch.click();
-  await expect(page.getByRole("combobox", { name: "ステータス" })).toHaveValue(
-    "runner",
-  );
   await expect(route).toContainText("ウォーカーで検索");
   await page.getByLabel("目的地").fill("見つからない地点");
   await page.getByRole("button", { name: "ルート検索" }).click();
@@ -147,6 +147,8 @@ test("shows one route and keeps the previous result after a failed search", asyn
 
   await page.getByLabel("目的地").fill("大濠公園");
   await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(dialog).toBeHidden();
+  await openSearch.click();
   await expect(route).toContainText("ランナーで検索");
   await expect(route).toContainText("320 m");
   await expect(line).toHaveCount(1);
@@ -169,6 +171,8 @@ test("shows one route and keeps the previous result after a failed search", asyn
 
   await page.getByLabel("目的地").fill("福岡城跡");
   await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(dialog).toBeHidden();
+  await openSearch.click();
   await expect(route).toContainText("福岡城跡");
   await page.evaluate(() => Reflect.get(window, "finishDelayedGeocode")());
   await page.clock.runFor(1000);
@@ -176,8 +180,14 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(failure).toHaveCount(0);
   await expect(line).toHaveCount(1);
 
-  await page.getByLabel("ステータス").selectOption("senior");
+  await page.getByRole("button", { name: "検索を閉じる" }).click();
+  await nav.getByRole("button", { name: "ステータス" }).click();
+  await page.getByRole("radio", { name: "シニア" }).check();
+  await nav.getByRole("button", { name: "ホーム" }).click();
+  await openSearch.click();
   await page.getByRole("button", { name: "ルート検索" }).click();
+  await expect(dialog).toBeHidden();
+  await openSearch.click();
   await expect(route).toContainText("シニアで検索");
   await expect(route).toContainText(/勾配の評価幅は25 m\s*と50 m/);
   await expect(route).toContainText("220 m");

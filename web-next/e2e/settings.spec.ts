@@ -62,9 +62,9 @@ test("guest preferences persist and the feature screens work", async ({
   await page.reload();
   await page.getByRole("button", { name: "Open search" }).click();
   await expect(page.getByLabel("Origin")).toHaveValue("");
-  await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue(
-    "runner",
-  );
+  await page.getByRole("button", { name: "Close search" }).click();
+  await page.getByRole("button", { name: "Status", exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Runner" })).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 

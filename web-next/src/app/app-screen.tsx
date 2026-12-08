@@ -85,8 +85,6 @@ export function AppScreen() {
             visible={view === "search"}
             language={language}
             status={status}
-            changeStatus={(status) => void change({ status })}
-            settingsBusy={settingsBusy}
           />
         </div>
         {view === "features" && <Features language={language} />}

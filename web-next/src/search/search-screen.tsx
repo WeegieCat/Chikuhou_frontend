@@ -49,14 +49,10 @@ export function SearchScreen({
   visible,
   language,
   status,
-  changeStatus,
-  settingsBusy,
 }: {
   visible: boolean;
   language: Language;
   status: SearchStatus;
-  changeStatus(status: SearchStatus): void;
-  settingsBusy: boolean;
 }) {
   const t = translator(language);
   const [input, setInput] = useState({ origin: "", destination: "" });
@@ -85,6 +81,7 @@ export function SearchScreen({
       const nextResult = await searchRoute(conditions, googleRouteServices);
       setResult(nextResult);
       setDetails(false);
+      panel.current?.close();
     } catch (error) {
       setFailure(
         error instanceof SearchError
@@ -192,23 +189,6 @@ export function SearchScreen({
                     setInput({ ...input, destination })
                   }
                 />
-                <label className="field" htmlFor="status">
-                  {t("ステータス", "Status", "이동 유형")}
-                  <select
-                    id="status"
-                    value={status}
-                    disabled={settingsBusy}
-                    onChange={(event) =>
-                      changeStatus(event.target.value as SearchStatus)
-                    }
-                  >
-                    {Object.entries(statusLabels).map(([value, name]) => (
-                      <option key={value} value={value}>
-                        {t(...name)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <button className="search-action" type="submit">
                   {busy
                     ? t("検索中…", "Searching…", "검색 중…")

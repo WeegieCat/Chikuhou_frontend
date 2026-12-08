@@ -208,6 +208,18 @@ button:disabled {
 .search-pane::backdrop {
   background: #17141b88;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .search-pane {
+    translate: 0 100%;
+    transition:
+      translate 180ms ease-in,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+  .search-pane[open] {
+    translate: 0 0;
+  }
+}
 .search-pane-content {
   position: relative;
   min-height: min(392px, calc(100dvh - 48px));
