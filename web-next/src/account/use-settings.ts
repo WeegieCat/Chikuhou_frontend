@@ -9,7 +9,7 @@ import {
   updateProfile,
   type User,
 } from "firebase/auth";
-import { onSnapshot, setDoc } from "firebase/firestore";
+import { onSnapshot, runTransaction, setDoc } from "firebase/firestore";
 import {
   firebaseClient,
   firebaseConfigured,
@@ -25,9 +25,13 @@ import {
   type Preferences,
 } from "./preferences";
 
+import { readPendingTransfer, writePendingTransfer } from "./pending-transfer";
+
+type Transfer = { uid: string; seed: Preferences; saving: boolean };
+
 type AccountState = {
   user: User;
-  preferences: Preferences;
+  preferences?: Preferences;
   loading: boolean;
   failed: boolean;
 };
@@ -37,6 +41,7 @@ export function useSettings() {
     useSyncExternalStore(subscribeGuest, guestSnapshot, () => null),
   );
   const [account, setAccount] = useState<AccountState>();
+  const [transfer, setTransfer] = useState<Transfer>();
   const [authReady, setAuthReady] = useState(!firebaseConfigured);
 
   useEffect(() => {
@@ -49,11 +54,15 @@ export function useSettings() {
         stopSettings?.();
         stopSettings = undefined;
         setAuthReady(true);
-        setAccount(
-          user
-            ? { user, preferences: defaults, loading: true, failed: false }
-            : undefined,
+        const seed = user && readPendingTransfer(user.uid);
+        setTransfer((previous) =>
+          previous && previous.uid === user?.uid
+            ? previous
+            : user && seed
+              ? { uid: user.uid, seed, saving: false }
+              : undefined,
         );
+        setAccount(user ? { user, loading: true, failed: false } : undefined);
         if (!user) return;
         stopSettings = onSnapshot(
           settingsDocument(user.uid),
@@ -62,7 +71,9 @@ export function useSettings() {
               state?.user.uid === user.uid
                 ? {
                     user,
-                    preferences: parsePreferences(snapshot.data()),
+                    preferences: snapshot.exists()
+                      ? parsePreferences(snapshot.data())
+                      : undefined,
                     loading: false,
                     failed: false,
                   }
@@ -86,7 +97,42 @@ export function useSettings() {
     };
   }, []);
 
-  const preferences = account?.preferences ?? guest;
+  const pending =
+    account && transfer?.uid === account.user.uid ? transfer : undefined;
+  const preferences = account
+    ? (account.preferences ?? pending?.seed ?? defaults)
+    : guest;
+
+  async function transferSettings(uid: string, seed: Preferences) {
+    const { auth, db } = firebaseClient();
+    if (auth.currentUser?.uid !== uid) return;
+
+    setTransfer({ uid, seed, saving: true });
+    try {
+      const reference = settingsDocument(uid);
+      await runTransaction(db, async (transaction) => {
+        const saved = (await transaction.get(reference)).data();
+        if (auth.currentUser?.uid !== uid) throw new Error("Account changed");
+        const missing: Partial<Preferences> = {};
+        if (saved?.language === undefined) missing.language = seed.language;
+        if (saved?.status === undefined) missing.status = seed.status;
+        if (Object.keys(missing).length > 0) {
+          transaction.set(reference, missing, { merge: true });
+        }
+      });
+      writePendingTransfer(uid, undefined);
+      setTransfer((current) => (current?.uid === uid ? undefined : current));
+    } catch {
+      setTransfer((current) =>
+        current?.uid === uid ? { ...current, saving: false } : current,
+      );
+    }
+  }
+
+  async function retryTransfer() {
+    if (pending && !pending.saving)
+      await transferSettings(pending.uid, pending.seed);
+  }
 
   async function change(patch: Partial<Preferences>) {
     if (account) {
@@ -108,15 +154,27 @@ export function useSettings() {
       email,
       password,
     );
-    await Promise.all([
+    writePendingTransfer(user.uid, seed);
+    const [, profile] = await Promise.allSettled([
+      transferSettings(user.uid, seed),
       updateProfile(user, { displayName: name }),
-      setDoc(settingsDocument(user.uid), seed),
     ]);
+    return { profileFailed: profile.status === "rejected" };
   }
 
   async function logout() {
     await signOut(firebaseClient().auth);
   }
 
-  return { account, preferences, authReady, change, login, register, logout };
+  return {
+    account,
+    preferences,
+    authReady,
+    change,
+    login,
+    register,
+    logout,
+    pending,
+    retryTransfer,
+  };
 }

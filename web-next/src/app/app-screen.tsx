@@ -151,7 +151,7 @@ function AccountPanel({
   const t = translator(settings.preferences.language);
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<"auth" | "password">();
+  const [error, setError] = useState<"auth" | "password" | "profile">();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,13 +166,16 @@ function AccountPanel({
     setError(undefined);
     setBusy(true);
     try {
-      if (signup)
-        await settings.register(
+      if (signup) {
+        const { profileFailed } = await settings.register(
           email,
           password,
           String(fields.get("name")).trim(),
         );
-      else await settings.login(email, password);
+        if (profileFailed) setError("profile");
+      } else {
+        await settings.login(email, password);
+      }
       form.reset();
       setSignup(false);
     } catch {
@@ -205,16 +208,57 @@ function AccountPanel({
                 "Passwords do not match.",
                 "비밀번호가 일치하지 않습니다.",
               )
-            : t(
-                "アカウント操作に失敗しました。入力内容や接続を確認してください。",
-                "Account action failed. Check your details and connection.",
-                "계정 작업에 실패했습니다. 입력과 연결을 확인해 주세요.",
-              )}
+            : error === "profile"
+              ? t(
+                  "アカウントは作成されましたが、表示名を保存できませんでした。",
+                  "Your account was created, but we couldn’t save your display name.",
+                  "계정은 만들어졌지만 표시 이름을 저장하지 못했습니다.",
+                )
+              : t(
+                  "アカウント操作に失敗しました。入力内容や接続を確認してください。",
+                  "Account action failed. Check your details and connection.",
+                  "계정 작업에 실패했습니다. 입력과 연결을 확인해 주세요.",
+                )}
         </p>
       )}
       {settings.account ? (
         <>
           <p>{settings.account.user.email}</p>
+          {settings.pending && (
+            <div className="tool-controls">
+              {settings.pending.saving ? (
+                <p role="status">
+                  {t(
+                    "設定を引き継いでいます…",
+                    "Transferring your settings…",
+                    "설정을 가져오는 중…",
+                  )}
+                </p>
+              ) : (
+                <>
+                  <p role="alert">
+                    {t(
+                      "登録は完了しました。設定を引き継げませんでした。",
+                      "Your account was created. We couldn’t transfer your settings.",
+                      "가입이 완료되었습니다. 설정을 가져오지 못했습니다.",
+                    )}
+                  </p>
+                  <button
+                    className="secondary-action"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void settings.retryTransfer()}
+                  >
+                    {t(
+                      "設定の引き継ぎを再試行",
+                      "Retry settings transfer",
+                      "설정 가져오기 다시 시도",
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {settings.account.loading && (
             <p role="status">
               {t(

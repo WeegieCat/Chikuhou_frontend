@@ -5,6 +5,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 
 test("guest preferences persist and the feature screens work", async ({
@@ -120,6 +121,100 @@ test.describe("Firebase Emulator", () => {
       await expect(page.getByLabel("Origin")).toHaveValue("新飯塚駅");
     } finally {
       await other.close();
+    }
+  });
+
+  test("retries only the settings transfer after signup succeeds", async ({
+    page,
+  }) => {
+    const email = `arukeru-${randomUUID()}@example.com`;
+    const password = "test-password";
+    const projectId = "demo-arukeru";
+    const firestore = { host: "127.0.0.1", port: 8789 };
+    const rules = readFileSync("firestore.rules", "utf8");
+    const denyWrites = rules.replace(
+      "allow create, update: if isOwner()",
+      "allow create, update: if false && isOwner()",
+    );
+    async function loadRules(rules: string) {
+      return initializeTestEnvironment({
+        projectId,
+        firestore: { ...firestore, rules },
+      });
+    }
+    const denied = await loadRules(denyWrites);
+    let signupRequests = 0;
+    page.on("request", (request) => {
+      if (request.url().includes("accounts:signUp")) signupRequests += 1;
+    });
+    try {
+      await page.route("https://maps.googleapis.com/maps/api/js?**", (route) =>
+        route.abort(),
+      );
+      await page.goto("/");
+      await page.getByRole("button", { name: "設定", exact: true }).click();
+      await page.getByLabel("言語").selectOption("en");
+      await page
+        .getByRole("combobox", { name: "Status" })
+        .selectOption("runner");
+      await page.getByRole("button", { name: "Create account" }).click();
+      await page.getByLabel("Name", { exact: true }).fill("Arukeru");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password", { exact: true }).fill(password);
+      await page.getByLabel("Confirm password").fill(password);
+      const signup = page.waitForResponse((response) =>
+        response.url().includes("accounts:signUp"),
+      );
+      await page.getByRole("button", { name: "Register" }).click();
+      const response = await signup;
+      expect(response.ok()).toBe(true);
+      const { localId } = await response.json();
+      const transferError = page.getByRole("alert").filter({
+        hasText: /couldn’t transfer your settings|設定を引き継げませんでした/,
+      });
+      const retry = page.getByRole("button", {
+        name: /Retry settings transfer|設定の引き継ぎを再試行/,
+      });
+      await expect(page.getByText(email)).toBeVisible();
+      await expect(transferError).toBeVisible();
+      await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue(
+        "runner",
+      );
+
+      await page.reload();
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(transferError).toBeVisible();
+      await expect(retry).toBeEnabled();
+
+      const restored = await loadRules(rules);
+      try {
+        const reference = doc(
+          restored.authenticatedContext(localId).firestore(),
+          "arukeruSettings",
+          localId,
+        );
+        expect((await getDoc(reference)).exists()).toBe(false);
+        // Preserve a preference changed from another session before the retry.
+        await setDoc(reference, { status: "senior" });
+        await retry.click();
+        await expect(transferError).toHaveCount(0);
+        await expect(retry).toHaveCount(0);
+        await expect(page.getByText(email)).toBeVisible();
+        await expect(
+          page.getByRole("combobox", { name: "Status" }),
+        ).toHaveValue("senior");
+        expect((await getDoc(reference)).data()).toEqual({
+          language: "en",
+          status: "senior",
+        });
+        expect(signupRequests).toBe(1);
+      } finally {
+        await restored.cleanup();
+      }
+    } finally {
+      const restored = await loadRules(rules);
+      await restored.cleanup();
+      await denied.cleanup();
     }
   });
 
