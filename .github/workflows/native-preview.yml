@@ -21,7 +21,7 @@ jobs:
       matrix:
         include:
           - platform: Android
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
           - platform: iOS
             runner: macos-26
     runs-on: ${{ matrix.runner }}
@@ -48,7 +48,11 @@ jobs:
       - name: Build Android debug app
         if: matrix.platform == 'Android'
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            sdk_manager=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)
+            test -n "$sdk_manager"
+            "$sdk_manager" "platforms;android-36" "build-tools;36.0.0"
+          fi
           npx cap add android
           bash android/gradlew -p android assembleDebug
       - name: Build iOS simulator app
