@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "out",
+    "ignore": ["**/.*", "**/node_modules/**"],
+    "cleanUrls": true
+  },
+  "emulators": {
+    "hosting": { "host": "127.0.0.1", "port": 3215 },
+    "ui": { "enabled": false }
+  }
+}

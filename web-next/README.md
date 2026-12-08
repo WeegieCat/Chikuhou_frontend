@@ -37,3 +37,22 @@ npx cap sync
 各プラットフォームの追加は初回のみ。対象 OS のプロジェクトだけを追加してもよい。以降は Web 版を変更したら再ビルドして同期し、`npx cap open android` または `npx cap open ios` で起動する。地図の表示後、ルート検索から線と勾配グラフが表示されることを確認する。
 
 同梱した Web 版の地図が Maps キーのウェブサイト制限により拒否された場合は、キーで許可済みの検証用 HTTPS サイトをネイティブ WebView から開き、表示を切り分ける。たとえば `ARUKERU_NATIVE_PREVIEW_URL=https://preview.example.com npx cap sync android` を実行してから検証ビルドを起動する。環境変数を外して再度同期すると、同梱した静的ファイルを使う設定に戻る。HTTPS サイトでの検証結果と同梱版の検証結果は別々に記録する。
+
+## Web デモの配信
+
+公開用の静的ファイルは `npm run build` で `out/` に生成する。Firebase Hosting の設定は `firebase.hosting.json`。この設定には Hosting だけを定義している。公開用のビルドでは `NEXT_PUBLIC_FIREBASE_USE_EMULATORS=0` を使う。Firebase Web 設定を空にすると、ゲストとして地図とルート検索を使える。
+
+まず Hosting Emulator で公開用ファイルを確認する。
+
+```sh
+npm run build
+npx --yes firebase-tools@15.38.1 --config firebase.hosting.json emulators:start --project demo-arukeru-hosting --only hosting
+```
+
+共有前の動作確認には Firebase Hosting のプレビューチャンネルを使う。対象プロジェクトを明示し、Hosting の権限があるアカウントで実行する。`PROJECT_ID` は配信先のプロジェクト ID に置き換える。
+
+```sh
+npx --yes firebase-tools@15.38.1 --config firebase.hosting.json hosting:channel:deploy arukeru-typescript-preview --project PROJECT_ID --expires 7d
+```
+
+発行された URL をブラウザ用 Google Maps API キーのウェブサイト制限に追加する。スマートフォンのブラウザで、未ログインのルート検索、距離・所要時間・勾配グラフ、エラー後の再試行を確認する。プレビューチャンネルは期限付きのため、就活用 README に載せる URL は正式に配信したサイトの URL を使う。
