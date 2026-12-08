@@ -125,9 +125,13 @@ test("shows one route and keeps the previous result after a failed search", asyn
 
   await page.getByRole("button", { name: "検索を閉じる" }).click();
   await nav.getByRole("button", { name: "ステータス" }).click();
-  await page
-    .getByRole("combobox", { name: "ステータス" })
-    .selectOption("runner");
+  await expect(page.getByRole("heading", { name: "ステータス" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "ウォーカー" })).toBeChecked();
+  await page.getByRole("radio", { name: "ランナー" }).check();
+  await expect(page.getByRole("radio", { name: "ランナー" })).toBeChecked();
+  await expect(
+    page.getByRole("radio", { name: "ウォーカー" }),
+  ).not.toBeChecked();
   await nav.getByRole("button", { name: "ホーム" }).click();
   await openSearch.click();
   await expect(page.getByRole("combobox", { name: "ステータス" })).toHaveValue(

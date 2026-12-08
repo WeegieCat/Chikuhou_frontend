@@ -16,12 +16,31 @@ const navigationIcons = {
     "M13 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6 12l3-4 4-1 2 4 3 1M12 8l-2 6 4 3 1 4m-5-7-3 6",
 } as const;
 
+const statusGroups = [
+  ["walker", "runner", "senior"],
+  ["bike", "wheelchair", "stroller"],
+  ["traveler"],
+] as const;
+
+const statusIcons: Record<Preferences["status"], string> = {
+  walker: navigationIcons.status,
+  runner: "M15 5h.01M5 11l4-3 4 1 2 4 4-1M13 9l-3 6 5 1 1 5M10 15l-3 4-4-1",
+  senior: "M13 5h.01M8 11l3-4 3 1 3 5h3m-1 0v8M13 8l-3 6 3 3v4m-3-7-4 7",
+  bike: "M9 17a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm14 0a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM15 4h.01M18 10h-4l-3-4-4 5 5 3v4",
+  wheelchair: "M13 4h.01M12 7v7h5l3 5M12 10h5m-8 1a5 5 0 1 0 5 7",
+  stroller: "M4 7h2l2 9h10l3-7H7m6 0V3a7 7 0 0 1 7 6M10 20h.01M18 20h.01",
+  traveler: "M9 6V3h6v3M6 6h12v14H6zm3 3v8m3-8v8m3-8v8M8 20v1m8-1v1",
+};
+
 export function AppScreen() {
   const [view, setView] = useState<keyof typeof navigationIcons>("search");
   const settings = useSettings();
   const { language, status } = settings.preferences;
   const t = translator(language);
   const [saveError, setSaveError] = useState(false);
+  const settingsBusy =
+    !settings.authReady ||
+    Boolean(settings.account?.loading || settings.account?.failed);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -45,7 +64,11 @@ export function AppScreen() {
   return (
     <main className="search-shell">
       <header className="brand">
-        <h1>{t("アルケール", "Arukeru", "아루케루")}</h1>
+        <h1 id="app-title">
+          {view === "status"
+            ? tabs.status
+            : t("アルケール", "Arukeru", "아루케루")}
+        </h1>
       </header>
       <div className="app-content">
         {saveError && (
@@ -63,23 +86,52 @@ export function AppScreen() {
             language={language}
             status={status}
             changeStatus={(status) => void change({ status })}
-            settingsBusy={
-              !settings.authReady ||
-              Boolean(settings.account?.loading || settings.account?.failed)
-            }
+            settingsBusy={settingsBusy}
           />
         </div>
         {view === "features" && <Features language={language} />}
-        {(view === "settings" || view === "status") && (
+        {view === "status" && (
+          <section className="status-pane" aria-labelledby="app-title">
+            <fieldset
+              className="status-options"
+              aria-labelledby="app-title"
+              disabled={settingsBusy}
+            >
+              {statusGroups.map((group) => (
+                <div className="status-group" key={group[0]}>
+                  {group.map((value) => (
+                    <label className="status-row" key={value}>
+                      <input
+                        type="radio"
+                        name="status-option"
+                        value={value}
+                        checked={status === value}
+                        onChange={() => void change({ status: value })}
+                      />
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={statusIcons[value]} />
+                      </svg>
+                      <span>{t(...statusLabels[value])}</span>
+                      {status === value && (
+                        <svg
+                          className="status-check"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="m4 12 5 5L20 6" />
+                        </svg>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </fieldset>
+          </section>
+        )}
+        {view === "settings" && (
           <section className="tool-pane">
             <h2>{tabs[view]}</h2>
-            <fieldset
-              disabled={
-                !settings.authReady ||
-                settings.account?.loading ||
-                settings.account?.failed
-              }
-            >
+            <fieldset disabled={settingsBusy}>
               <legend>
                 {t(
                   "表示・検索設定",
@@ -87,25 +139,23 @@ export function AppScreen() {
                   "화면 및 검색 설정",
                 )}
               </legend>
-              {view === "settings" && (
-                <label className="field">
-                  {t("言語", "Language", "언어")}
-                  <select
-                    value={language}
-                    onChange={(event) =>
-                      void change({
-                        language: event.target.value as Preferences["language"],
-                      })
-                    }
-                  >
-                    {languages.map((value, index) => (
-                      <option key={value} value={value}>
-                        {["日本語", "English", "한국어"][index]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              <label className="field">
+                {t("言語", "Language", "언어")}
+                <select
+                  value={language}
+                  onChange={(event) =>
+                    void change({
+                      language: event.target.value as Preferences["language"],
+                    })
+                  }
+                >
+                  {languages.map((value, index) => (
+                    <option key={value} value={value}>
+                      {["日本語", "English", "한국어"][index]}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="field">
                 {t("ステータス", "Status", "이동 유형")}
                 <select
@@ -124,7 +174,7 @@ export function AppScreen() {
                 </select>
               </label>
             </fieldset>
-            {view === "settings" && <AccountPanel settings={settings} />}
+            <AccountPanel settings={settings} />
           </section>
         )}
       </div>
