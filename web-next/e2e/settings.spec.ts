@@ -30,6 +30,7 @@ test("guest preferences persist and the feature screens work", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "検索を開く" }).click();
   await page.getByLabel("出発地").fill("新飯塚駅");
+  await page.getByRole("button", { name: "検索を閉じる" }).click();
   await page.getByRole("button", { name: "メニュー", exact: true }).click();
   await page.getByLabel("言語").selectOption("en");
   await page.getByRole("combobox", { name: "Status" }).selectOption("runner");
@@ -85,6 +86,7 @@ test.describe("Firebase Emulator", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "検索を開く" }).click();
     await page.getByLabel("出発地").fill("新飯塚駅");
+    await page.getByRole("button", { name: "検索を閉じる" }).click();
     await page.getByRole("button", { name: "メニュー", exact: true }).click();
     await page.getByLabel("言語").selectOption("en");
     await page.getByRole("combobox", { name: "Status" }).selectOption("runner");

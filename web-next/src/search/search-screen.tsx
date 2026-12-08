@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { googleRouteServices } from "./google-maps";
 import { RouteMap } from "./route-map";
 import {
@@ -66,6 +66,7 @@ export function SearchScreen({
   const [failure, setFailure] = useState("");
   const [details, setDetails] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
+  const panel = useRef<HTMLDialogElement>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,29 +98,6 @@ export function SearchScreen({
 
   return (
     <>
-      {failure && (
-        <div className="failure" role="alert">
-          <div>
-            <strong>
-              {t("検索に失敗しました", "Route search failed", "경로 검색 실패")}
-            </strong>
-            <p>
-              {t(
-                failure,
-                searchFailure(failure, "en"),
-                searchFailure(failure, "ko"),
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFailure("")}
-            aria-label={t("通知を閉じる", "Dismiss notification", "알림 닫기")}
-          >
-            ×
-          </button>
-        </div>
-      )}
       <div className="search-layout">
         <RouteMap
           home
@@ -132,130 +110,177 @@ export function SearchScreen({
           type="button"
           aria-expanded={panelOpen}
           aria-controls="search-pane"
-          onClick={() => setPanelOpen(!panelOpen)}
+          aria-haspopup="dialog"
+          aria-label={t("検索を開く", "Open search", "검색 열기")}
+          onClick={() => {
+            panel.current?.showModal();
+            setPanelOpen(true);
+          }}
         >
-          <span aria-hidden="true">{panelOpen ? "×" : "↓"}</span>
-          {panelOpen
-            ? t("検索を閉じる", "Close search", "검색 닫기")
-            : t("検索を開く", "Open search", "검색 열기")}
+          <span aria-hidden="true">↓</span>
         </button>
-        <section
+        <dialog
+          ref={panel}
           id="search-pane"
-          hidden={!panelOpen}
           className="search-pane"
-          aria-label={t(
-            "ルート検索と結果",
-            "Route search and result",
-            "경로 검색 및 결과",
-          )}
+          aria-labelledby="search-title"
+          onClose={() => setPanelOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) panel.current?.close();
+          }}
         >
-          <form onSubmit={submit} noValidate>
-            <fieldset disabled={busy}>
-              <legend>{t("ルート検索", "Route search", "경로 검색")}</legend>
-              <LocationField
-                id="origin"
-                label={t("出発地", "Origin", "출발지")}
-                language={language}
-                value={input.origin}
-                invalid={validating && !input.origin.trim()}
-                onChange={(origin) => setInput({ ...input, origin })}
-              />
-              <LocationField
-                id="destination"
-                label={t("目的地", "Destination", "목적지")}
-                language={language}
-                value={input.destination}
-                invalid={validating && !input.destination.trim()}
-                onChange={(destination) => setInput({ ...input, destination })}
-              />
-              <label className="field" htmlFor="status">
-                {t("ステータス", "Status", "이동 유형")}
-                <select
-                  id="status"
-                  value={status}
-                  disabled={settingsBusy}
-                  onChange={(event) =>
-                    changeStatus(event.target.value as SearchStatus)
-                  }
-                >
-                  {Object.entries(statusLabels).map(([value, name]) => (
-                    <option key={value} value={value}>
-                      {t(...name)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="search-action" type="submit">
-                {busy
-                  ? t("検索中…", "Searching…", "검색 중…")
-                  : t("ルート検索", "Route search", "경로 검색")}
-              </button>
-            </fieldset>
-          </form>
-
-          {result && (
-            <section
-              className="result"
-              aria-label={t("推奨ルート", "Recommended route", "추천 경로")}
+          <div className="search-pane-content">
+            <button
+              type="button"
+              className="search-close"
+              aria-label={t("検索を閉じる", "Close search", "검색 닫기")}
+              onClick={() => panel.current?.close()}
             >
-              <h2>{t("推奨ルート", "Recommended route", "추천 경로")}</h2>
-              <p className="route-label">
-                {result.conditions.origin} → {result.conditions.destination}
-              </p>
-              <p className="result-criteria">
-                {t(...statusLabels[result.conditions.status])}
-                {t("で検索", " search", " 검색")} ·{" "}
-                {t(...criteria[result.conditions.status])}
-              </p>
-              <RouteMetrics result={result} language={language} />
-              {result.gradeWindow && (
-                <p className="route-notes">
-                  {t("勾配の評価幅は", "Grade windows: ", "경사 평가 구간: ")}
-                  {result.gradeWindow.shortWindowM.toLocaleString(language, {
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  m {t("と", "and", "및")}
-                  {result.gradeWindow.longWindowM.toLocaleString(language, {
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  m{t("。", ".", ".")}
-                  {result.gradeWindow.limitedResolution &&
-                    t(
-                      "標高点の間隔や経路の長さに合わせて調整しています。",
-                      " Adjusted to elevation spacing and route length.",
-                      " 고도 지점 간격과 경로 길이에 맞게 조정했습니다.",
+              <span aria-hidden="true">×</span>
+            </button>
+            <h2 id="search-title">
+              {t("複数ルート検索", "Find a route", "경로 검색")}
+            </h2>
+            {failure && (
+              <div className="failure" role="alert">
+                <div>
+                  <strong>
+                    {t(
+                      "検索に失敗しました",
+                      "Route search failed",
+                      "경로 검색 실패",
                     )}
-                </p>
-              )}
-              {result.warnings.length > 0 && (
-                <ul className="route-notes">
-                  {result.warnings.map((warning, index) => (
-                    <li key={index}>{warning}</li>
-                  ))}
-                </ul>
-              )}
-              {result.copyrights && (
-                <p className="route-notes">{result.copyrights}</p>
-              )}
-              <button
-                type="button"
-                className="details-action"
-                aria-expanded={details}
-                aria-controls="route-details"
-                onClick={() => setDetails(!details)}
-              >
-                {details
-                  ? t("詳細を閉じる", "Close details", "상세 닫기")
-                  : t("詳細", "Details", "상세")}
-              </button>
-              <div id="route-details" hidden={!details}>
-                {details && (
-                  <RouteGraph profile={result.profile} language={language} />
-                )}
+                  </strong>
+                  <p>
+                    {t(
+                      failure,
+                      searchFailure(failure, "en"),
+                      searchFailure(failure, "ko"),
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFailure("")}
+                  aria-label={t(
+                    "通知を閉じる",
+                    "Dismiss notification",
+                    "알림 닫기",
+                  )}
+                >
+                  ×
+                </button>
               </div>
-            </section>
-          )}
-        </section>
+            )}
+            <form onSubmit={submit} noValidate>
+              <fieldset disabled={busy}>
+                <LocationField
+                  id="origin"
+                  label={t("出発地", "Origin", "출발지")}
+                  language={language}
+                  value={input.origin}
+                  invalid={validating && !input.origin.trim()}
+                  onChange={(origin) => setInput({ ...input, origin })}
+                />
+                <LocationField
+                  id="destination"
+                  label={t("目的地", "Destination", "목적지")}
+                  language={language}
+                  value={input.destination}
+                  invalid={validating && !input.destination.trim()}
+                  onChange={(destination) =>
+                    setInput({ ...input, destination })
+                  }
+                />
+                <label className="field" htmlFor="status">
+                  {t("ステータス", "Status", "이동 유형")}
+                  <select
+                    id="status"
+                    value={status}
+                    disabled={settingsBusy}
+                    onChange={(event) =>
+                      changeStatus(event.target.value as SearchStatus)
+                    }
+                  >
+                    {Object.entries(statusLabels).map(([value, name]) => (
+                      <option key={value} value={value}>
+                        {t(...name)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="search-action" type="submit">
+                  {busy
+                    ? t("検索中…", "Searching…", "검색 중…")
+                    : t("ルート検索", "Route search", "경로 검색")}
+                </button>
+              </fieldset>
+            </form>
+
+            {result && (
+              <section
+                className="result"
+                aria-label={t("推奨ルート", "Recommended route", "추천 경로")}
+              >
+                <h2>{t("推奨ルート", "Recommended route", "추천 경로")}</h2>
+                <p className="route-label">
+                  {result.conditions.origin} → {result.conditions.destination}
+                </p>
+                <p className="result-criteria">
+                  {t(...statusLabels[result.conditions.status])}
+                  {t("で検索", " search", " 검색")} ·{" "}
+                  {t(...criteria[result.conditions.status])}
+                </p>
+                <RouteMetrics result={result} language={language} />
+                {result.gradeWindow && (
+                  <p className="route-notes">
+                    {t("勾配の評価幅は", "Grade windows: ", "경사 평가 구간: ")}
+                    {result.gradeWindow.shortWindowM.toLocaleString(language, {
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    m {t("と", "and", "및")}
+                    {result.gradeWindow.longWindowM.toLocaleString(language, {
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    m{t("。", ".", ".")}
+                    {result.gradeWindow.limitedResolution &&
+                      t(
+                        "標高点の間隔や経路の長さに合わせて調整しています。",
+                        " Adjusted to elevation spacing and route length.",
+                        " 고도 지점 간격과 경로 길이에 맞게 조정했습니다.",
+                      )}
+                  </p>
+                )}
+                {result.warnings.length > 0 && (
+                  <ul className="route-notes">
+                    {result.warnings.map((warning, index) => (
+                      <li key={index}>{warning}</li>
+                    ))}
+                  </ul>
+                )}
+                {result.copyrights && (
+                  <p className="route-notes">{result.copyrights}</p>
+                )}
+                <button
+                  type="button"
+                  className="details-action"
+                  aria-expanded={details}
+                  aria-controls="route-details"
+                  onClick={() => setDetails(!details)}
+                >
+                  {details
+                    ? t("詳細を閉じる", "Close details", "상세 닫기")
+                    : t("詳細", "Details", "상세")}
+                </button>
+                <div id="route-details" hidden={!details}>
+                  {details && (
+                    <RouteGraph profile={result.profile} language={language} />
+                  )}
+                </div>
+              </section>
+            )}
+          </div>
+        </dialog>
       </div>
     </>
   );
@@ -277,16 +302,20 @@ function LocationField({
   onChange(value: string): void;
 }) {
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
+    <div className="field location-field">
+      <label className="location-label" htmlFor={id}>
+        {label}
+      </label>
       <input
         id={id}
+        placeholder={label}
         required
         value={value}
         aria-invalid={invalid}
         aria-describedby={invalid ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
+      <span className="location-chevron" aria-hidden="true" />
       {invalid && (
         <p className="field-error" id={`${id}-error`}>
           {translator(language)(
