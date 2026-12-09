@@ -22,7 +22,9 @@
 
 坂の緩やかさを基準にルートを選べる、歩行者向けの地図アプリです。出発地と目的地を入力すると、Google Maps から得た複数の候補ルートの標高を調べ、歩行者のタイプ（ステータス）に合った推奨ルートを1本表示します。
 
-Web 版とモバイル版は同じ TypeScript のコードから作ります。Next.js の静的出力を Web では Firebase Hosting で配信し、Android・iOS では Capacitor で包んで配信します。
+Web 版とモバイル版は同じ TypeScript のコードから作ります。Next.js の静的出力を Firebase Hosting で配信し、スマートフォンでは PWA としてホーム画面に追加して使えます。Android・iOS のストア版は Capacitor で包んで作る準備をしており、提出は保留しています。
+
+- **公開URL**: https://arukeru-68ddf.web.app/
 
 > 本プロダクトは Flutter（Dart）で開発した初版を TypeScript に移植したものです。
 
@@ -152,7 +154,17 @@ npx --yes firebase-tools@15.38.1 deploy --only hosting
 
 1行目で `out/` に静的ファイルを生成し、2行目で手元で確認、3行目で期限付きのプレビューを作成、4行目で本番に配信します。プレビューや本番の URL は、Google Maps のキーで許可するサイトに追加してください。公開用のビルドでは `NEXT_PUBLIC_FIREBASE_USE_EMULATORS=0` を使います。
 
+## PWA
+
+スマートフォンでは、Android の Chrome の「アプリをインストール」や iPhone の Safari の「ホーム画面に追加」から、アイコンで起動できます。
+
+- マニフェストは `src/app/manifest.ts`、アイコンは `public/icons/` にあります。
+- Service Worker（`public/sw.js`）は、画面の骨組みと静的ファイルをキャッシュして起動を速くします。地図、Firebase などの外部への通信はキャッシュせず、常にネットワークを使います。開発サーバーでは登録しません。
+- Service Worker の内容を変えたら、`cacheName` の版を上げて古いキャッシュを消します。
+
 ## モバイル版（Capacitor）
+
+ストアへの提出は保留しています。ビルドできる状態を CI で保ちます。
 
 Android は Android Studio と JDK 21、iOS は macOS と Xcode が必要です。アプリ ID は `com.weegiecat.arukeru` です。ネイティブのプロジェクトは `android/` と `ios/` に置き、Git で管理します。
 
