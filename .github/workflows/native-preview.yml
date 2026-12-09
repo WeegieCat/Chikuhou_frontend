@@ -5,6 +5,9 @@ on:
     branches: [dev]
     paths:
       - ".github/workflows/native-preview.yml"
+      - "android/**"
+      - "ios/**"
+      - "src/**"
       - "capacitor.config.ts"
       - "package.json"
       - "package-lock.json"
@@ -49,10 +52,10 @@ jobs:
             test -n "$sdk_manager"
             "$sdk_manager" "platforms;android-36" "build-tools;36.0.0"
           fi
-          npx cap add android
+          npx cap sync android
           bash android/gradlew -p android assembleDebug
       - name: Build iOS simulator app
         if: matrix.platform == 'iOS'
         run: |
-          npx cap add ios --packagemanager SPM
+          npx cap sync ios
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build

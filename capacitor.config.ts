@@ -11,8 +11,8 @@ if (preview) {
 }
 
 const config: CapacitorConfig = {
-  appId: "com.weegiecat.arukeru.preview",
-  appName: "Arukeru Preview",
+  appId: "com.weegiecat.arukeru",
+  appName: "アルケール",
   webDir: "out",
   ...(preview ? { server: { url: preview } } : {}),
 };

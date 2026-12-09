@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">アルケール</string>
+    <string name="title_activity_main">アルケール</string>
+    <string name="package_name">com.weegiecat.arukeru</string>
+    <string name="custom_url_scheme">com.weegiecat.arukeru</string>
+</resources>

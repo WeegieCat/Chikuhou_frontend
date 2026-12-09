@@ -154,17 +154,15 @@ npx --yes firebase-tools@15.38.1 deploy --only hosting
 
 ## モバイル版（Capacitor）
 
-Android は Android Studio と JDK 21、iOS は macOS と Xcode が必要です。アプリ ID は `capacitor.config.ts` で設定します。
+Android は Android Studio と JDK 21、iOS は macOS と Xcode が必要です。アプリ ID は `com.weegiecat.arukeru` です。ネイティブのプロジェクトは `android/` と `ios/` に置き、Git で管理します。
 
 ```sh
 npm run build
-npx cap add android
-npx cap add ios --packagemanager SPM
 npx cap sync
 npx cap open android   # または npx cap open ios
 ```
 
-プラットフォームの追加は初回のみです。以降は Web 版を変更したら `npm run build` と `npx cap sync` を実行します。
+Web 版を変更したら `npm run build` と `npx cap sync` を実行し、同梱する静的ファイルを更新します。同梱した静的ファイルは Git の管理対象外です。
 
 同梱した Web 版の地図が Maps キーのサイト制限で拒否される場合は、キーで許可済みの HTTPS サイトを WebView から開いて切り分けます。`ARUKERU_NATIVE_PREVIEW_URL=https://preview.example.com npx cap sync android` のように同期し、環境変数を外して再度同期すると同梱版に戻ります。
 

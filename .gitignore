@@ -7,8 +7,6 @@
 !.env.example
 /playwright-report/
 /test-results/
-/android/
-/ios/
 
 # Claude Code
 .claude/
