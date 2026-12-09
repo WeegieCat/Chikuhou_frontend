@@ -68,7 +68,7 @@ const elevationsSchema = z.array(z.number()).min(2);
 
 export type SearchResult = z.infer<typeof routeSchema> & {
   conditions: SearchInput;
-  profile: (ElevationPoint & { point: Coordinate })[];
+  profile: ElevationPoint[];
   gradeWindow?: GradeWindowEvaluation;
 };
 
@@ -120,7 +120,6 @@ export async function searchRoute(
         return undefined;
 
       const profile = samples.map((sample, index) => ({
-        point: sample.point,
         distanceM: sample.distanceAlongM,
         elevationM: parsed.data[index],
       }));
