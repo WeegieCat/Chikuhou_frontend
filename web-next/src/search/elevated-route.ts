@@ -16,6 +16,13 @@ export function drawElevatedRoute(
   const baseElevation = Math.min(
     ...profile.map(({ elevationM }) => elevationM),
   );
+  const elevationRange =
+    Math.max(...profile.map(({ elevationM }) => elevationM)) - baseElevation;
+  const routeLength = profile[profile.length - 1].distanceM;
+  const heightScale = Math.min(
+    8,
+    Math.max(3, (routeLength * 0.08) / Math.max(1, elevationRange)),
+  );
   // Include the original bends and the measured elevation samples.
   const points = [...profile];
   let distance = 0;
@@ -37,7 +44,7 @@ export function drawElevatedRoute(
   points.sort((a, b) => a.distanceM - b.distanceM);
   const vertices = points.map(({ point, elevationM }) => ({
     ...mapPoint(point),
-    altitude: elevationM - baseElevation,
+    altitude: (elevationM - baseElevation) * heightScale,
   }));
 
   overlay.onDraw = ({ transformer }) => {
@@ -65,7 +72,7 @@ export function drawElevatedRoute(
 
     const raised = vertices.map(project);
     const base = vertices.map((vertex) => project({ ...vertex, altitude: 0 }));
-    context.fillStyle = "#08734b33";
+    context.fillStyle = "#136b4d55";
     for (let index = 1; index < vertices.length; index++) {
       const a = raised[index - 1];
       const b = raised[index];
@@ -96,8 +103,19 @@ export function drawElevatedRoute(
     context.strokeStyle = "white";
     context.stroke();
     context.lineWidth = 5;
-    context.strokeStyle = "#08734b";
-    context.stroke();
+    for (let index = 1; index < vertices.length; index++) {
+      const start = raised[index - 1];
+      const end = raised[index];
+      if (!start || !end) continue;
+      const height =
+        (vertices[index - 1].altitude + vertices[index].altitude) / 2;
+      const relativeHeight = height / Math.max(1, elevationRange * heightScale);
+      context.strokeStyle = `hsl(${155 - relativeHeight * 125} 78% 35%)`;
+      context.beginPath();
+      context.moveTo(...start);
+      context.lineTo(...end);
+      context.stroke();
+    }
   };
   overlay.onRemove = () => context.clearRect(0, 0, canvas.width, canvas.height);
   return true;

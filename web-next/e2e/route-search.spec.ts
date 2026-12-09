@@ -13,7 +13,22 @@ test("shows one route and keeps the previous result after a failed search", asyn
         class Map {
           constructor(element) { this.element = element; element.dataset.testid = "maps-ready"; }
           fitBounds() {}
-          getRenderingType() { return this.element.dataset.renderingType ?? "VECTOR"; }
+          getRenderingType() { return this.element.dataset.renderingType ?? "RASTER"; }
+          addListener(event, handler) {
+            this.element.addEventListener(event, handler);
+            return { remove: () => this.element.removeEventListener(event, handler) };
+          }
+          setRenderingType(type) {
+            if (type === "VECTOR") {
+              if (this.element.dataset.rejectVector) return;
+              setTimeout(() => {
+                this.element.dataset.renderingType = type;
+                this.element.dispatchEvent(new Event("renderingtype_changed"));
+              }, 50);
+            } else {
+              this.element.dataset.renderingType = type;
+            }
+          }
           moveCamera({ tilt }) { this.element.dataset.tilt = String(tilt); }
         }
         class WebGLOverlayView {
@@ -45,7 +60,8 @@ test("shows one route and keeps the previous result after a failed search", asyn
             this.line.addEventListener(event, handler);
             return { remove: () => this.line.removeEventListener(event, handler) };
           }
-          setOptions() {}
+          setOptions(options) { for (const key of Object.keys(options)) this.line.dataset[key] = options[key]; }
+          get(key) { return Number(this.line.dataset[key]); }
           setMap() { this.line.remove(); }
         }
         class LatLngBounds { extend() {} }
@@ -170,24 +186,35 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(line).toHaveCount(1);
   await expect(line).toHaveAttribute("data-mid-latitude", "0.001");
   const map = page.getByTestId("maps-ready");
-  const elevation = page.getByRole("button", { name: "ルートの高低差" });
+  const elevation = page.locator(".route-elevation-canvas");
+  await expect(
+    page.getByRole("button", { name: "ルートの高低差" }),
+  ).toHaveCount(0);
+  await line.hover();
+  await expect(line).toHaveAttribute("data-stroke-color", "#16a85c");
+  await openSearch.hover();
+  await expect(line).toHaveAttribute("data-stroke-color", "#08734b");
   await line.click();
-  await expect(elevation).toHaveAttribute("aria-pressed", "true");
-  await expect(map).toHaveAttribute("data-tilt", "55");
+  await page.clock.runFor(100);
+  await expect(elevation).toBeVisible();
+  await expect(map).toHaveAttribute("data-rendering-type", "VECTOR");
+  await expect(map).toHaveAttribute("data-tilt", "60");
   await expect
     .poll(async () => Number(await map.getAttribute("data-max-altitude")))
-    .toBeGreaterThan(0);
-  await elevation.click();
+    .toBeGreaterThan(40);
+  await line.click();
   await expect(map).toHaveAttribute("data-tilt", "0");
-  await expect(elevation).toHaveAttribute("aria-pressed", "false");
+  await expect(map).toHaveAttribute("data-rendering-type", "RASTER");
+  await expect(elevation).toHaveCount(0);
   await map.evaluate((element) => {
-    element.dataset.renderingType = "RASTER";
+    element.dataset.rejectVector = "yes";
   });
   await line.click();
+  await page.clock.runFor(4100);
   await expect(
     page.getByText("この端末では立体表示を利用できません。"),
   ).toBeVisible();
-  await expect(elevation).toHaveAttribute("aria-pressed", "false");
+  await expect(elevation).toHaveCount(0);
 
   await expect(failure).toHaveCount(0);
 
