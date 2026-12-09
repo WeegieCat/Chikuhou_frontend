@@ -70,7 +70,6 @@ test("shows one route and keeps the previous result after a failed search", asyn
   const nav = page.getByRole("navigation", { name: "メインメニュー" });
   await expect(nav.getByRole("button")).toHaveText([
     "メニュー",
-    "サブ機能",
     "ホーム",
     "ステータス",
   ]);

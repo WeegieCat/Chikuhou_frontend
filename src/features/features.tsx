@@ -22,7 +22,13 @@ const icons = {
     "M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8h8m-7 4h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01",
 } satisfies Record<keyof typeof titles, string>;
 
-export function Features({ language }: { language: Language }) {
+export function Features({
+  language,
+  onBack,
+}: {
+  language: Language;
+  onBack: () => void;
+}) {
   const [tool, setTool] = useState<keyof typeof titles>();
   const lastTool = useRef<keyof typeof titles | undefined>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -72,7 +78,17 @@ export function Features({ language }: { language: Language }) {
       className="feature-directory"
       aria-labelledby="feature-directory-title"
     >
-      <h2 id="feature-directory-title">{t("サブ機能", "Tools", "도구")}</h2>
+      <div className="feature-heading">
+        <button
+          className="feature-back"
+          type="button"
+          aria-label={t("メニューに戻る", "Back to menu", "메뉴로 돌아가기")}
+          onClick={onBack}
+        >
+          <span aria-hidden="true">←</span>
+        </button>
+        <h2 id="feature-directory-title">{t("サブ機能", "Tools", "도구")}</h2>
+      </div>
       <ul className="feature-list">
         {(Object.keys(titles) as (keyof typeof titles)[]).map((key) => (
           <li key={key}>
