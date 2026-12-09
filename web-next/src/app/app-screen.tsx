@@ -181,15 +181,14 @@ export function AppScreen() {
         )}
         {view === "settings" && !termsOpen && (
           <section className="tool-pane">
-            <h2>{tabs[view]}</h2>
-            <fieldset disabled={settingsBusy}>
-              <legend>
-                {t(
-                  "表示・検索設定",
-                  "Display and search preferences",
-                  "화면 및 검색 설정",
-                )}
-              </legend>
+            <fieldset
+              disabled={settingsBusy}
+              aria-label={t(
+                "表示・検索設定",
+                "Display and search preferences",
+                "화면 및 검색 설정",
+              )}
+            >
               <label className="field">
                 {t("言語", "Language", "언어")}
                 <select
@@ -234,7 +233,7 @@ export function AppScreen() {
                 {t("利用規約", "Terms of use", "이용약관")}
               </button>
             </p>
-            <AccountPanel settings={settings} />
+            {firebaseConfigured && <AccountPanel settings={settings} />}
           </section>
         )}
       </div>
@@ -415,89 +414,77 @@ function AccountPanel({
               "게스트로 이용 중",
             )}
           </p>
-          {!firebaseConfigured ? (
-            <p>
-              {t(
-                "この環境ではアカウント機能は利用できません。",
-                "Account access is unavailable in this environment.",
-                "이 환경에서는 계정 기능을 사용할 수 없습니다.",
-              )}
-            </p>
-          ) : (
-            settings.authReady && (
-              <form key={String(signup)} onSubmit={submit}>
-                <fieldset disabled={busy}>
-                  <legend>
-                    {signup
-                      ? t("新規登録", "Create account", "회원가입")
-                      : t("ログイン", "Sign in", "로그인")}
-                  </legend>
-                  {signup && (
-                    <label className="field">
-                      {t("ユーザー名", "Name", "이름")}
-                      <input name="name" autoComplete="nickname" required />
-                    </label>
-                  )}
+          {settings.authReady && (
+            <form key={String(signup)} onSubmit={submit}>
+              <fieldset disabled={busy}>
+                <legend>
+                  {signup
+                    ? t("新規登録", "Create account", "회원가입")
+                    : t("ログイン", "Sign in", "로그인")}
+                </legend>
+                {signup && (
                   <label className="field">
-                    {t("メールアドレス", "Email", "이메일")}
-                    <input
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                    />
+                    {t("ユーザー名", "Name", "이름")}
+                    <input name="name" autoComplete="nickname" required />
                   </label>
+                )}
+                <label className="field">
+                  {t("メールアドレス", "Email", "이메일")}
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                  />
+                </label>
+                <label className="field">
+                  {t("パスワード", "Password", "비밀번호")}
+                  <input
+                    name="password"
+                    type="password"
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    minLength={signup ? 6 : undefined}
+                    required
+                  />
+                </label>
+                {signup && (
                   <label className="field">
-                    {t("パスワード", "Password", "비밀번호")}
+                    {t(
+                      "パスワードを再入力",
+                      "Confirm password",
+                      "비밀번호 확인",
+                    )}
                     <input
-                      name="password"
+                      name="confirmation"
                       type="password"
-                      autoComplete={
-                        signup ? "new-password" : "current-password"
-                      }
-                      minLength={signup ? 6 : undefined}
+                      autoComplete="new-password"
                       required
                     />
                   </label>
-                  {signup && (
-                    <label className="field">
-                      {t(
-                        "パスワードを再入力",
-                        "Confirm password",
-                        "비밀번호 확인",
-                      )}
-                      <input
-                        name="confirmation"
-                        type="password"
-                        autoComplete="new-password"
-                        required
-                      />
-                    </label>
-                  )}
-                  <button className="search-action" type="submit">
-                    {signup
-                      ? t("登録する", "Register", "가입하기")
-                      : t("ログイン", "Sign in", "로그인")}
-                  </button>
-                  <button
-                    className="secondary-action"
-                    type="button"
-                    onClick={() => {
-                      setSignup(!signup);
-                      setError(undefined);
-                    }}
-                  >
-                    {signup
-                      ? t(
-                          "ログインに戻る",
-                          "Back to sign in",
-                          "로그인으로 돌아가기",
-                        )
-                      : t("新規登録", "Create account", "회원가입")}
-                  </button>
-                </fieldset>
-              </form>
-            )
+                )}
+                <button className="search-action" type="submit">
+                  {signup
+                    ? t("登録する", "Register", "가입하기")
+                    : t("ログイン", "Sign in", "로그인")}
+                </button>
+                <button
+                  className="secondary-action"
+                  type="button"
+                  onClick={() => {
+                    setSignup(!signup);
+                    setError(undefined);
+                  }}
+                >
+                  {signup
+                    ? t(
+                        "ログインに戻る",
+                        "Back to sign in",
+                        "로그인으로 돌아가기",
+                      )
+                    : t("新規登録", "Create account", "회원가입")}
+                </button>
+              </fieldset>
+            </form>
           )}
         </>
       )}

@@ -32,6 +32,19 @@ test("guest preferences persist and the feature screens work", async ({
   await page.getByLabel("出発地").fill("新飯塚駅");
   await page.getByRole("button", { name: "検索を閉じる" }).click();
   await page.getByRole("button", { name: "メニュー", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "メニュー", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByText("表示・検索設定", { exact: true })).toHaveCount(
+    0,
+  );
+  if (process.env.FIREBASE_TEST_EMULATORS !== "1") {
+    await expect(
+      page.getByRole("heading", { name: "アカウント", exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByText("ゲストとして利用中")).toHaveCount(0);
+  }
+
   await page.getByLabel("言語").selectOption("en");
   await page.getByRole("combobox", { name: "Status" }).selectOption("runner");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
