@@ -2,8 +2,14 @@
   color-scheme: light;
   font-family:
     "Noto Sans JP Variable", "Hiragino Sans", "Yu Gothic", sans-serif;
-  color: #17382b;
-  background: #f5f7f3;
+  --app-background: #f5f7f3;
+  --app-text: #17382b;
+  --green-text: #22603f;
+  --green-muted: #496455;
+  --green-tint: #e4f1e6;
+  --green-border: #d4e0d7;
+  color: var(--app-text);
+  background: var(--app-background);
 }
 * {
   box-sizing: border-box;
@@ -80,10 +86,10 @@ button:disabled {
 .bottom-nav {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: #faf5fc;
-  color: #5d5664;
+  background: var(--app-background);
+  color: var(--green-muted);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid #e4dce8;
+  border-top: 1px solid var(--green-border);
 }
 .bottom-nav button {
   display: grid;
@@ -98,7 +104,8 @@ button:disabled {
   font-size: 12px;
 }
 .bottom-nav button[aria-current="page"] {
-  color: #6048a1;
+  background: var(--green-tint);
+  color: var(--green-text);
   font-weight: 750;
 }
 .bottom-nav svg {
@@ -113,8 +120,8 @@ button:disabled {
 .status-pane {
   min-height: 100%;
   padding: clamp(24px, 6dvh, 54px) 16px 32px;
-  background: #f0f0f5;
-  color: #202024;
+  background: var(--app-background);
+  color: var(--app-text);
 }
 .status-options {
   width: min(100%, 778px);
@@ -122,13 +129,14 @@ button:disabled {
   gap: clamp(24px, 5.25dvh, 47px);
 }
 .status-group {
-  border-radius: 13px;
+  border: 1px solid var(--green-border);
+  border-radius: 14px;
   background: white;
 }
 .status-row {
   position: relative;
   display: grid;
-  grid-template-columns: 24px 1fr 20px;
+  grid-template-columns: 32px 1fr 20px;
   align-items: center;
   gap: 12px;
   min-height: 48px;
@@ -137,8 +145,8 @@ button:disabled {
 }
 .status-row + .status-row::before {
   position: absolute;
-  inset: 0 0 auto 54px;
-  border-top: 1px solid #f0f0f2;
+  inset: 0 0 auto 62px;
+  border-top: 1px solid var(--green-border);
   content: "";
 }
 .status-row input {
@@ -162,14 +170,20 @@ button:disabled {
   width: 22px;
   height: 22px;
   fill: none;
-  stroke: #979797;
+  stroke: var(--green-text);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.status-row input + svg {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--green-tint);
+}
 .status-row .status-check {
   width: 20px;
-  stroke: #1688e8;
 }
 .map-panel {
   min-width: 0;
@@ -474,10 +488,10 @@ select {
   text-align: start;
   padding: 13px;
   min-height: 76px;
-  border: 1px solid #d4e0d7;
+  border: 1px solid var(--green-border);
   border-radius: 14px;
   background: #fff;
-  color: #17382b;
+  color: var(--app-text);
 }
 .feature-list button:hover {
   background: #eef7ed;
@@ -489,8 +503,8 @@ select {
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: #e4f1e6;
-  color: #22603f;
+  background: var(--green-tint);
+  color: var(--green-text);
 }
 .feature-icon svg {
   width: 25px;
@@ -507,7 +521,7 @@ select {
 }
 .feature-copy > span {
   font-size: 13px;
-  color: #496455;
+  color: var(--green-muted);
 }
 .feature-chevron {
   color: #32735a;
