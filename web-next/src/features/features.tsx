@@ -230,14 +230,21 @@ function Calories({ language }: { language: Language }) {
           {t("計算する", "Calculate", "계산하기")}
         </button>
         {result !== undefined && (
-          <output>
-            {t("推定消費カロリー", "Estimated calories", "예상 소비 칼로리")}{" "}
-            {result.toLocaleString(language, {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-            })}{" "}
-            kcal
-          </output>
+          <div className="field">
+            <span id="calorie-result-label">
+              {t("推定消費カロリー", "Estimated calories", "예상 소비 칼로리")}
+            </span>
+            <output
+              className="calorie-result"
+              aria-labelledby="calorie-result-label"
+            >
+              {result.toLocaleString(language, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}{" "}
+              kcal
+            </output>
+          </div>
         )}
       </fieldset>
     </form>

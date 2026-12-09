@@ -60,8 +60,8 @@ test("guest preferences persist and the feature screens work", async ({
   await page.getByRole("button", { name: "Calorie calculator" }).click();
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "110.3 kcal" }),
-  ).toBeVisible();
+    page.getByRole("status", { name: "Estimated calories" }),
+  ).toHaveText("110.3 kcal");
   await page.getByRole("button", { name: "Home", exact: true }).click();
   await expect(page.getByLabel("Origin")).toHaveValue("新飯塚駅");
   await page.reload();
