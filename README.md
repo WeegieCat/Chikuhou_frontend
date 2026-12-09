@@ -24,7 +24,7 @@
 
 Web 版とモバイル版は同じ TypeScript のコードから作ります。Next.js の静的出力を Web では Firebase Hosting で配信し、Android・iOS では Capacitor で包んで配信します。
 
-> 本プロダクトは Flutter（Dart）で開発した初版を TypeScript に移植したものです。初版のコードは `flutter-final` タグから参照できます。
+> 本プロダクトは Flutter（Dart）で開発した初版を TypeScript に移植したものです。
 
 - [プロダクト解説記事（Qiita）](https://qiita.com/feynman_1729/items/0376d2ad0c97361ad3d0)
 
