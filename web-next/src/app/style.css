@@ -143,6 +143,55 @@ button:disabled {
   padding: 0 18px;
   cursor: pointer;
 }
+.status-row::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--green-text);
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+}
+.status-row:has(input:checked) {
+  border-radius: 8px;
+  background: #eef7ed;
+}
+.status-row:has(input:enabled:active)::after {
+  opacity: 0.14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-row {
+    transition: background-color 180ms ease-out;
+  }
+  .status-row::after {
+    transform: scaleX(0);
+    transition:
+      opacity 180ms ease-out,
+      transform 0ms 180ms;
+  }
+  .status-row:has(input:enabled:active)::after {
+    transform: scaleX(1);
+    transition:
+      opacity 90ms ease-out,
+      transform 220ms ease-out;
+  }
+  .status-row:focus-within .status-check {
+    animation: status-check-in 230ms ease-out;
+  }
+  @keyframes status-check-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.65);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
 .status-row + .status-row::before {
   position: absolute;
   inset: 0 0 auto 62px;
