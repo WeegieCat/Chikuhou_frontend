@@ -246,6 +246,34 @@ button:disabled {
 .map-host {
   height: clamp(420px, 75dvh, 820px);
 }
+.route-elevation-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  clip-path: inset(0 0 28px);
+}
+.route-elevation-toggle,
+.route-elevation-error {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  background: white;
+  color: var(--green-text);
+  border: 1px solid var(--green-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.route-elevation-toggle {
+  min-height: 44px;
+}
+.route-elevation-toggle[aria-pressed="true"] {
+  background: var(--green-tint);
+}
+.route-elevation-error {
+  top: 56px;
+}
 .map-error {
   position: absolute;
   inset: 0;

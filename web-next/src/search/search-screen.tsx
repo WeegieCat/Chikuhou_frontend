@@ -71,6 +71,7 @@ export function SearchScreen({
           <RouteMap
             home
             path={result?.path}
+            profile={result?.profile}
             language={language}
             visible={visible}
           />

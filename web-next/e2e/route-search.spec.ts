@@ -13,14 +13,39 @@ test("shows one route and keeps the previous result after a failed search", asyn
         class Map {
           constructor(element) { this.element = element; element.dataset.testid = "maps-ready"; }
           fitBounds() {}
+          getRenderingType() { return this.element.dataset.renderingType ?? "VECTOR"; }
+          moveCamera({ tilt }) { this.element.dataset.tilt = String(tilt); }
+        }
+        class WebGLOverlayView {
+          setMap(map) {
+            if (!map) { this.onRemove?.(); return; }
+            this.onDraw({ transformer: {
+              fromLatLngAltitude({ lat, lng, altitude }) {
+                const matrix = new Float64Array(16);
+                matrix[12] = lng * 500 - 0.5;
+                matrix[13] = lat * 200 + altitude / 100;
+                matrix[15] = 1;
+                map.element.dataset.maxAltitude = String(
+                  Math.max(altitude, Number(map.element.dataset.maxAltitude ?? 0)),
+                );
+                return matrix;
+              },
+            } });
+          }
         }
         class Polyline {
           constructor({ map, path }) {
             this.line = document.createElement("span");
             this.line.dataset.testid = "map-route-line";
+            this.line.style.cssText = "position:absolute;top:50%;left:50%;width:16px;height:16px";
             this.line.dataset.midLatitude = String(path[1].lat);
             map.element.append(this.line);
           }
+          addListener(event, handler) {
+            this.line.addEventListener(event, handler);
+            return { remove: () => this.line.removeEventListener(event, handler) };
+          }
+          setOptions() {}
           setMap() { this.line.remove(); }
         }
         class LatLngBounds { extend() {} }
@@ -55,7 +80,7 @@ test("shows one route and keeps the previous result after a failed search", asyn
           }
         }
         namespace.LatLngBounds = LatLngBounds;
-        const libraries = { maps: { Map, Polyline }, geocoding: { Geocoder }, routes: {
+        const libraries = { maps: { Map, Polyline, WebGLOverlayView }, geocoding: { Geocoder }, routes: {
           DirectionsService, TravelMode: { WALKING: "WALKING", BICYCLING: "BICYCLING" },
         }, elevation: { ElevationService } };
         namespace.importLibrary = async (name) => libraries[name];
@@ -144,6 +169,26 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(dialog).toBeHidden();
   await expect(line).toHaveCount(1);
   await expect(line).toHaveAttribute("data-mid-latitude", "0.001");
+  const map = page.getByTestId("maps-ready");
+  const elevation = page.getByRole("button", { name: "ルートの高低差" });
+  await line.click();
+  await expect(elevation).toHaveAttribute("aria-pressed", "true");
+  await expect(map).toHaveAttribute("data-tilt", "55");
+  await expect
+    .poll(async () => Number(await map.getAttribute("data-max-altitude")))
+    .toBeGreaterThan(0);
+  await elevation.click();
+  await expect(map).toHaveAttribute("data-tilt", "0");
+  await expect(elevation).toHaveAttribute("aria-pressed", "false");
+  await map.evaluate((element) => {
+    element.dataset.renderingType = "RASTER";
+  });
+  await line.click();
+  await expect(
+    page.getByText("この端末では立体表示を利用できません。"),
+  ).toBeVisible();
+  await expect(elevation).toHaveAttribute("aria-pressed", "false");
+
   await expect(failure).toHaveCount(0);
 
   await openSearch.click();
