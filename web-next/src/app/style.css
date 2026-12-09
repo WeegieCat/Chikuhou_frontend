@@ -288,7 +288,7 @@ button:disabled {
   min-height: min(392px, calc(100dvh - 48px));
   padding: 18px 16px max(24px, env(safe-area-inset-bottom));
 }
-.search-pane h2#search-title {
+.search-pane h2:is(#search-title, #route-details-title) {
   margin: 0;
   padding-inline: 44px;
   text-align: center;
@@ -310,9 +310,6 @@ button:disabled {
   margin: 14px 0 0;
   padding: 0;
   border: 0;
-}
-.search-pane .result {
-  margin-top: 16px;
 }
 .location-field {
   position: relative;
@@ -349,8 +346,7 @@ button:disabled {
   transform: rotate(45deg);
   pointer-events: none;
 }
-form,
-.result {
+form {
   background: white;
   border: 1px solid #d4e0d7;
   border-radius: 16px;
@@ -458,7 +454,11 @@ select {
   font-size: 20px;
   font-weight: 700;
 }
-.details-action {
+.map-route-details {
+  position: absolute;
+  z-index: 1;
+  bottom: 28px;
+  left: 100px;
   padding: 7px 13px;
   min-height: 44px;
   border: 1px solid #9bb2a3;

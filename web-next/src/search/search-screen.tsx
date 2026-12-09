@@ -60,9 +60,9 @@ export function SearchScreen({
   const [validating, setValidating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
-  const [details, setDetails] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const panel = useRef<HTMLDialogElement>(null);
+  const routeDetails = useRef<HTMLDialogElement>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,7 +80,6 @@ export function SearchScreen({
     try {
       const nextResult = await searchRoute(conditions, googleRouteServices);
       setResult(nextResult);
-      setDetails(false);
       panel.current?.close();
     } catch (error) {
       setFailure(
@@ -196,13 +195,41 @@ export function SearchScreen({
                 </button>
               </fieldset>
             </form>
-
-            {result && (
-              <section
-                className="result"
-                aria-label={t("推奨ルート", "Recommended route", "추천 경로")}
-              >
-                <h2>{t("推奨ルート", "Recommended route", "추천 경로")}</h2>
+          </div>
+        </dialog>
+        {result && (
+          <>
+            <button
+              type="button"
+              className="map-route-details"
+              aria-haspopup="dialog"
+              aria-controls="route-details"
+              onClick={() => routeDetails.current?.showModal()}
+            >
+              {t("ルート詳細", "Route details", "경로 상세")}
+            </button>
+            <dialog
+              ref={routeDetails}
+              id="route-details"
+              className="search-pane"
+              aria-labelledby="route-details-title"
+              onClick={(event) => {
+                if (event.target === event.currentTarget)
+                  routeDetails.current?.close();
+              }}
+            >
+              <div className="search-pane-content">
+                <button
+                  type="button"
+                  className="search-close"
+                  aria-label={t("詳細を閉じる", "Close details", "상세 닫기")}
+                  onClick={() => routeDetails.current?.close()}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+                <h2 id="route-details-title">
+                  {t("ルート詳細", "Route details", "경로 상세")}
+                </h2>
                 <p className="route-label">
                   {result.conditions.origin} → {result.conditions.destination}
                 </p>
@@ -241,26 +268,11 @@ export function SearchScreen({
                 {result.copyrights && (
                   <p className="route-notes">{result.copyrights}</p>
                 )}
-                <button
-                  type="button"
-                  className="details-action"
-                  aria-expanded={details}
-                  aria-controls="route-details"
-                  onClick={() => setDetails(!details)}
-                >
-                  {details
-                    ? t("詳細を閉じる", "Close details", "상세 닫기")
-                    : t("詳細", "Details", "상세")}
-                </button>
-                <div id="route-details" hidden={!details}>
-                  {details && (
-                    <RouteGraph profile={result.profile} language={language} />
-                  )}
-                </div>
-              </section>
-            )}
-          </div>
-        </dialog>
+                <RouteGraph profile={result.profile} language={language} />
+              </div>
+            </dialog>
+          </>
+        )}
       </div>
     </>
   );
