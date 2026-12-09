@@ -1,11 +1,9 @@
-name: Next.js checks
+name: CI
 
 on:
   push:
-    branches: [dev]
-    paths: ["web-next/**", ".github/workflows/web-next.yml"]
+    branches: [dev, main]
   pull_request:
-    paths: ["web-next/**", ".github/workflows/web-next.yml"]
 
 permissions:
   contents: read
@@ -13,9 +11,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web-next
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -24,7 +19,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web-next/package-lock.json
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint

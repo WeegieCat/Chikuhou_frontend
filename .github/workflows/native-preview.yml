@@ -5,9 +5,9 @@ on:
     branches: [dev]
     paths:
       - ".github/workflows/native-preview.yml"
-      - "web-next/capacitor.config.ts"
-      - "web-next/package.json"
-      - "web-next/package-lock.json"
+      - "capacitor.config.ts"
+      - "package.json"
+      - "package-lock.json"
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,6 @@ jobs:
             runner: macos-26
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: web-next
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -37,7 +34,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web-next/package-lock.json
       - run: npm ci
       - run: npm run build
       - uses: actions/setup-java@v5
