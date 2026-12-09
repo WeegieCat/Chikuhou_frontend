@@ -367,6 +367,16 @@ flutter test
 
 <br />
 
+## コミットメッセージの規則
+
+[Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) に従い、件名は `type: 日本語の要約` の形式で書きます。`(web)` などのスコープは省き、変更内容に合う型を選びます。
+
+- `feat: ルート検索を追加する`
+- `fix: 検索失敗時に入力内容を保持する`
+- `docs: コミットメッセージの規則を明文化`
+- `test: ルート検索の復旧を検証する`
+- `ci: Web版のビルドを検証する`
+
 ## CI/CD
 
 `.github/workflows/code_quality.yml` にて、`main` への Pull Request 作成時に下記を自動実行します。
