@@ -55,15 +55,19 @@ button:disabled {
   height: 100%;
 }
 .search-layout {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.search-map {
   position: relative;
   isolation: isolate;
 }
-.search-layout > .map-panel {
+.search-map > .map-panel {
   height: 100%;
   border: 0;
   border-radius: 0;
 }
-.search-layout > .map-panel > .map-host {
+.search-map > .map-panel > .map-host {
   height: 100%;
 }
 .search-toggle {
@@ -449,13 +453,8 @@ select {
   font-weight: 700;
 }
 .map-route-notices {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  max-width: min(480px, calc(100% - 72px));
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: white;
+  padding: 4px 12px;
+  background: var(--app-background);
   color: var(--green-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -545,14 +544,6 @@ select {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.feature-copy {
-  display: grid;
-  gap: 4px;
-}
-.feature-copy > span {
-  font-size: 13px;
-  color: var(--green-muted);
 }
 .feature-chevron {
   color: #32735a;

@@ -35,7 +35,8 @@ test("guest preferences persist and the feature screens work", async ({
   await page.getByLabel("言語").selectOption("en");
   await page.getByRole("combobox", { name: "Status" }).selectOption("runner");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  const radar = page.getByRole("button", { name: "Rain radar" });
+  const radar = page.getByRole("button", { name: "Rain radar", exact: true });
+  await expect(radar).toHaveText(/^Rain radar\s*›$/);
   const backToTools = page.getByRole("button", { name: "Back to tools" });
   await radar.click();
   await expect(backToTools).toHaveText("←");

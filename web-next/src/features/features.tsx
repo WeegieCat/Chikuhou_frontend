@@ -13,24 +13,6 @@ const titles = {
   calories: ["消費カロリー", "Calorie calculator", "칼로리 계산기"],
 } satisfies Record<string, Translation>;
 
-const descriptions = {
-  radar: [
-    "雨雲の動きを地図で見る",
-    "Track rain clouds on the map",
-    "지도에서 강수 구름의 움직임을 확인하세요",
-  ],
-  marathon: [
-    "コースの地図・距離・高低差を見る",
-    "See course maps, distances, and elevation",
-    "코스 지도, 거리와 고도를 확인하세요",
-  ],
-  calories: [
-    "運動の種類・時間・体重から計算する",
-    "Estimate calories by activity, time, and weight",
-    "운동 종류, 시간, 체중으로 소비량을 계산하세요",
-  ],
-} satisfies Record<keyof typeof titles, Translation>;
-
 const icons = {
   radar:
     "M6 15h12a3.5 3.5 0 0 0 0-7h-1a5.5 5.5 0 0 0-10.5 1.5H6a2.75 2.75 0 0 0 0 5.5zM8 18l-1 2m5-2-1 2m5-2-1 2",
@@ -97,8 +79,6 @@ export function Features({ language }: { language: Language }) {
             <button
               id={`feature-${key}`}
               type="button"
-              aria-labelledby={`feature-label-${key}`}
-              aria-describedby={`feature-description-${key}`}
               onClick={() => {
                 lastTool.current = key;
                 setTool(key);
@@ -109,12 +89,7 @@ export function Features({ language }: { language: Language }) {
                   <path d={icons[key]} />
                 </svg>
               </span>
-              <span className="feature-copy">
-                <strong id={`feature-label-${key}`}>{t(...titles[key])}</strong>
-                <span id={`feature-description-${key}`}>
-                  {t(...descriptions[key])}
-                </span>
-              </span>
+              <strong>{t(...titles[key])}</strong>
               <span className="feature-chevron" aria-hidden="true">
                 ›
               </span>

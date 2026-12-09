@@ -61,26 +61,28 @@ export function SearchScreen({
   return (
     <>
       <div className="search-layout">
-        <RouteMap
-          home
-          path={result?.path}
-          language={language}
-          visible={visible}
-        />
-        <button
-          className="search-toggle"
-          type="button"
-          aria-expanded={panelOpen}
-          aria-controls="search-pane"
-          aria-haspopup="dialog"
-          aria-label={t("検索を開く", "Open search", "검색 열기")}
-          onClick={() => {
-            panel.current?.showModal();
-            setPanelOpen(true);
-          }}
-        >
-          <span aria-hidden="true">↓</span>
-        </button>
+        <div className="search-map">
+          <RouteMap
+            home
+            path={result?.path}
+            language={language}
+            visible={visible}
+          />
+          <button
+            className="search-toggle"
+            type="button"
+            aria-expanded={panelOpen}
+            aria-controls="search-pane"
+            aria-haspopup="dialog"
+            aria-label={t("検索を開く", "Open search", "검색 열기")}
+            onClick={() => {
+              panel.current?.showModal();
+              setPanelOpen(true);
+            }}
+          >
+            <span aria-hidden="true">↓</span>
+          </button>
+        </div>
         <dialog
           ref={panel}
           id="search-pane"
