@@ -10,40 +10,7 @@ import {
   type SearchStatus,
 } from "./route-search";
 
-import {
-  statusLabels,
-  translator,
-  type Language,
-  type Translation,
-} from "../app/locale";
-
-const avoid: Translation = [
-  "急な上り坂を避けることを優先",
-  "Prioritizes avoiding steep uphill sections",
-  "가파른 오르막을 피하는 경로 우선",
-];
-const sustained: Translation = [
-  "短い急坂を優先し、同程度なら長く続く坂を比較",
-  "Compares short steep sections first, then sustained slopes",
-  "짧은 급경사 구간을 먼저 비교한 뒤 긴 경사 구간 비교",
-];
-const criteria: Record<SearchStatus, Translation> = {
-  walker: avoid,
-  wheelchair: avoid,
-  senior: sustained,
-  stroller: sustained,
-  runner: [
-    "上り勾配の合計が大きいルートを優先",
-    "Prioritizes routes with more uphill grade",
-    "오르막 경사 합계가 큰 경로 우선",
-  ],
-  traveler: [
-    "移動距離が短いルートを優先",
-    "Prioritizes shorter routes",
-    "이동 거리가 짧은 경로 우선",
-  ],
-  bike: ["自転車向けの経路を表示", "Shows a cycling route", "자전거 경로 표시"],
-};
+import { translator, type Language } from "../app/locale";
 
 export function SearchScreen({
   visible,
@@ -62,7 +29,6 @@ export function SearchScreen({
   const [failure, setFailure] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
   const panel = useRef<HTMLDialogElement>(null);
-  const routeDetails = useRef<HTMLDialogElement>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -197,81 +163,13 @@ export function SearchScreen({
             </form>
           </div>
         </dialog>
-        {result && (
-          <>
-            <button
-              type="button"
-              className="map-route-details"
-              aria-haspopup="dialog"
-              aria-controls="route-details"
-              onClick={() => routeDetails.current?.showModal()}
-            >
-              {t("ルート詳細", "Route details", "경로 상세")}
-            </button>
-            <dialog
-              ref={routeDetails}
-              id="route-details"
-              className="search-pane"
-              aria-labelledby="route-details-title"
-              onClick={(event) => {
-                if (event.target === event.currentTarget)
-                  routeDetails.current?.close();
-              }}
-            >
-              <div className="search-pane-content">
-                <button
-                  type="button"
-                  className="search-close"
-                  aria-label={t("詳細を閉じる", "Close details", "상세 닫기")}
-                  onClick={() => routeDetails.current?.close()}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-                <h2 id="route-details-title">
-                  {t("ルート詳細", "Route details", "경로 상세")}
-                </h2>
-                <p className="route-label">
-                  {result.conditions.origin} → {result.conditions.destination}
-                </p>
-                <p className="result-criteria">
-                  {t(...statusLabels[result.conditions.status])}
-                  {t("で検索", " search", " 검색")} ·{" "}
-                  {t(...criteria[result.conditions.status])}
-                </p>
-                <RouteMetrics result={result} language={language} />
-                {result.gradeWindow && (
-                  <p className="route-notes">
-                    {t("勾配の評価幅は", "Grade windows: ", "경사 평가 구간: ")}
-                    {result.gradeWindow.shortWindowM.toLocaleString(language, {
-                      maximumFractionDigits: 2,
-                    })}{" "}
-                    m {t("と", "and", "및")}
-                    {result.gradeWindow.longWindowM.toLocaleString(language, {
-                      maximumFractionDigits: 2,
-                    })}{" "}
-                    m{t("。", ".", ".")}
-                    {result.gradeWindow.limitedResolution &&
-                      t(
-                        "標高点の間隔や経路の長さに合わせて調整しています。",
-                        " Adjusted to elevation spacing and route length.",
-                        " 고도 지점 간격과 경로 길이에 맞게 조정했습니다.",
-                      )}
-                  </p>
-                )}
-                {result.warnings.length > 0 && (
-                  <ul className="route-notes">
-                    {result.warnings.map((warning, index) => (
-                      <li key={index}>{warning}</li>
-                    ))}
-                  </ul>
-                )}
-                {result.copyrights && (
-                  <p className="route-notes">{result.copyrights}</p>
-                )}
-                <RouteGraph profile={result.profile} language={language} />
-              </div>
-            </dialog>
-          </>
+        {result && (result.warnings.length > 0 || result.copyrights) && (
+          <div className="map-route-notices">
+            {result.warnings.map((warning, index) => (
+              <p key={index}>{warning}</p>
+            ))}
+            {result.copyrights && <p>{result.copyrights}</p>}
+          </div>
         )}
       </div>
     </>
@@ -318,104 +216,6 @@ function LocationField({
         </p>
       )}
     </div>
-  );
-}
-
-function RouteMetrics({
-  result,
-  language,
-}: {
-  result: SearchResult;
-  language: Language;
-}) {
-  const t = translator(language);
-  const distance =
-    result.distanceM < 1000
-      ? `${Math.round(result.distanceM)} m`
-      : `${(result.distanceM / 1000).toFixed(1)} km`;
-  const duration = `${Math.ceil(result.durationS / 60)} ${t("分", "min", "분")}`;
-  return (
-    <dl className="metrics">
-      <div>
-        <dt>{t("距離", "Distance", "거리")}</dt>
-        <dd>{distance}</dd>
-      </div>
-      <div>
-        <dt>{t("所要時間", "Duration", "소요 시간")}</dt>
-        <dd>{duration}</dd>
-      </div>
-    </dl>
-  );
-}
-
-function RouteGraph({
-  profile,
-  language,
-}: {
-  profile: SearchResult["profile"];
-  language: Language;
-}) {
-  const t = translator(language);
-  const points = profile.slice(1).map((point, index) => {
-    const previous = profile[index];
-    return {
-      distance: (point.distanceM + previous.distanceM) / 2,
-      grade:
-        (100 * (point.elevationM - previous.elevationM)) /
-        (point.distanceM - previous.distanceM),
-    };
-  });
-  const total = profile.at(-1)!.distanceM;
-  const min = Math.min(0, ...points.map(({ grade }) => grade));
-  const max = Math.max(0, min + 1, ...points.map(({ grade }) => grade));
-  const y = (grade: number) => 118 - (96 * (grade - min)) / (max - min);
-  const coordinates = points
-    .map(
-      ({ distance, grade }) => `${42 + (244 * distance) / total},${y(grade)}`,
-    )
-    .join(" ");
-  return (
-    <figure className="grade-graph">
-      <figcaption>{t("勾配グラフ", "Grade profile", "경사 그래프")}</figcaption>
-      <svg
-        viewBox="0 0 308 150"
-        role="img"
-        aria-label={t(
-          "ルートに沿った区間勾配（パーセント）",
-          "Grade along the route (%)",
-          "경로 구간 경사(%)",
-        )}
-      >
-        <line x1="42" y1={y(0)} x2="286" y2={y(0)} stroke="#a8b9b0" />
-        <polyline
-          points={coordinates}
-          fill="none"
-          stroke="#08734b"
-          strokeWidth="2.5"
-        />
-        {points.map(({ distance, grade }) => (
-          <circle
-            key={distance}
-            cx={42 + (244 * distance) / total}
-            cy={y(grade)}
-            r="2.5"
-            fill="#08734b"
-          />
-        ))}
-        <text x="2" y="24">
-          {max.toFixed(1)}%
-        </text>
-        <text x="2" y="119">
-          {min.toFixed(1)}%
-        </text>
-        <text x="42" y="141">
-          0 m
-        </text>
-        <text x="286" y="141" textAnchor="end">
-          {Math.round(total).toLocaleString(language)} m
-        </text>
-      </svg>
-    </figure>
   );
 }
 

@@ -288,7 +288,7 @@ button:disabled {
   min-height: min(392px, calc(100dvh - 48px));
   padding: 18px 16px max(24px, env(safe-area-inset-bottom));
 }
-.search-pane h2:is(#search-title, #route-details-title) {
+.search-pane #search-title {
   margin: 0;
   padding-inline: 44px;
   text-align: center;
@@ -431,14 +431,8 @@ select {
   min-height: 36px;
   min-width: 36px;
 }
-.failure p,
-.route-label {
+.failure p {
   margin: 4px 0;
-}
-.result-criteria {
-  margin: 4px 0;
-  color: #496455;
-  font-size: 13px;
 }
 .metrics {
   display: flex;
@@ -454,33 +448,21 @@ select {
   font-size: 20px;
   font-weight: 700;
 }
-.map-route-details {
+.map-route-notices {
   position: absolute;
-  z-index: 1;
-  bottom: 28px;
-  left: 100px;
-  padding: 7px 13px;
-  min-height: 44px;
-  border: 1px solid #9bb2a3;
-  color: #174d37;
+  top: 12px;
+  left: 12px;
+  max-width: min(480px, calc(100% - 72px));
+  padding: 6px 10px;
   border-radius: 8px;
   background: white;
-}
-.grade-graph {
-  margin: 12px 0 0;
-  font-size: 13px;
-}
-.grade-graph svg {
-  width: 100%;
-  display: block;
-  font-size: 11px;
-}
-.route-notes {
+  color: var(--green-muted);
   font-size: 12px;
-  color: #496455;
   overflow-wrap: anywhere;
 }
-
+.map-route-notices p {
+  margin: 0;
+}
 .secondary-action {
   border: 1px solid currentColor;
   border-radius: 8px;
