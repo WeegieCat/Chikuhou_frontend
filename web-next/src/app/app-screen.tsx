@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useSettings } from "../account/use-settings";
 import { firebaseConfigured } from "../account/firebase-client";
 import { languages, type Preferences } from "../account/preferences";
+import type { SearchResult } from "../search/route-search";
 import { SearchScreen } from "../search/search-screen";
 import { Features } from "../features/features";
 import { statusLabels, translator } from "./locale";
@@ -34,6 +35,9 @@ const statusIcons: Record<Preferences["status"], string> = {
 
 export function AppScreen() {
   const [view, setView] = useState<keyof typeof navigationIcons>("search");
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [routeNotices, setRouteNotices] =
+    useState<Pick<SearchResult, "warnings" | "copyrights">>();
   const settings = useSettings();
   const { language, status } = settings.preferences;
   const t = translator(language);
@@ -85,6 +89,7 @@ export function AppScreen() {
             visible={view === "search"}
             language={language}
             status={status}
+            onRouteNotices={setRouteNotices}
           />
         </div>
         {view === "features" && <Features language={language} />}
@@ -126,7 +131,55 @@ export function AppScreen() {
             </fieldset>
           </section>
         )}
-        {view === "settings" && (
+        {view === "settings" && termsOpen && (
+          <section
+            className="tool-pane feature-detail"
+            aria-labelledby="terms-title"
+          >
+            <div className="feature-heading">
+              <button
+                type="button"
+                className="feature-back"
+                aria-label={t(
+                  "設定に戻る",
+                  "Back to settings",
+                  "설정으로 돌아가기",
+                )}
+                onClick={() => setTermsOpen(false)}
+              >
+                <span aria-hidden="true">←</span>
+              </button>
+              <h2 id="terms-title">
+                {t("利用規約", "Terms of use", "이용약관")}
+              </h2>
+            </div>
+            <h3>Google Maps</h3>
+            <p>
+              <a href="https://maps.google.com/help/terms_maps/">
+                {t(
+                  "Google マップの追加利用規約",
+                  "Google Maps Additional Terms of Service",
+                  "Google 지도 추가 서비스 약관",
+                )}
+              </a>
+            </p>
+            {routeNotices?.warnings.length ? (
+              routeNotices.warnings.map((warning, index) => (
+                <p key={index}>{warning}</p>
+              ))
+            ) : (
+              <p>
+                {t(
+                  "徒歩ルートの表示は Beta 版です。このルートには歩道のない道が含まれている可能性があります。",
+                  "Walking directions are in beta. Routes may include roads without sidewalks.",
+                  "도보 경로는 베타 버전입니다. 경로에 인도가 없는 도로가 포함될 수 있습니다.",
+                )}
+              </p>
+            )}
+            <p>{routeNotices?.copyrights || "Powered by Google"}</p>
+          </section>
+        )}
+        {view === "settings" && !termsOpen && (
           <section className="tool-pane">
             <h2>{tabs[view]}</h2>
             <fieldset disabled={settingsBusy}>
@@ -172,6 +225,15 @@ export function AppScreen() {
                 </select>
               </label>
             </fieldset>
+            <p>
+              <button
+                type="button"
+                className="secondary-action"
+                onClick={() => setTermsOpen(true)}
+              >
+                {t("利用規約", "Terms of use", "이용약관")}
+              </button>
+            </p>
             <AccountPanel settings={settings} />
           </section>
         )}
@@ -185,7 +247,10 @@ export function AppScreen() {
             key={tab}
             type="button"
             aria-current={view === tab ? "page" : undefined}
-            onClick={() => setView(tab)}
+            onClick={() => {
+              setTermsOpen(false);
+              setView(tab);
+            }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={navigationIcons[tab]} />

@@ -16,10 +16,12 @@ export function SearchScreen({
   visible,
   language,
   status,
+  onRouteNotices,
 }: {
   visible: boolean;
   language: Language;
   status: SearchStatus;
+  onRouteNotices(notices: Pick<SearchResult, "warnings" | "copyrights">): void;
 }) {
   const t = translator(language);
   const [input, setInput] = useState({ origin: "", destination: "" });
@@ -46,6 +48,10 @@ export function SearchScreen({
     try {
       const nextResult = await searchRoute(conditions, googleRouteServices);
       setResult(nextResult);
+      onRouteNotices({
+        warnings: nextResult.warnings,
+        copyrights: nextResult.copyrights,
+      });
       panel.current?.close();
     } catch (error) {
       setFailure(
@@ -165,14 +171,6 @@ export function SearchScreen({
             </form>
           </div>
         </dialog>
-        {result && (result.warnings.length > 0 || result.copyrights) && (
-          <div className="map-route-notices">
-            {result.warnings.map((warning, index) => (
-              <p key={index}>{warning}</p>
-            ))}
-            {result.copyrights && <p>{result.copyrights}</p>}
-          </div>
-        )}
       </div>
     </>
   );

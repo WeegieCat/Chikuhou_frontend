@@ -54,11 +54,8 @@ button:disabled {
 .search-layout {
   height: 100%;
 }
-.search-layout {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-}
 .search-map {
+  height: 100%;
   position: relative;
   isolation: isolate;
 }
@@ -82,7 +79,7 @@ button:disabled {
   border: 0;
   border-radius: 20px;
   background: #fffef9;
-  color: #554298;
+  color: var(--green-text);
   font-size: 34px;
   line-height: 1;
   box-shadow: 0 2px 9px #25203835;
@@ -451,16 +448,6 @@ select {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-}
-.map-route-notices {
-  padding: 4px 12px;
-  background: var(--app-background);
-  color: var(--green-muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.map-route-notices p {
-  margin: 0;
 }
 .secondary-action {
   border: 1px solid currentColor;

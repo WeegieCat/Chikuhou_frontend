@@ -82,6 +82,7 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(page.getByTestId("maps-ready")).toBeAttached();
   const openSearch = page.getByRole("button", { name: "検索を開く" });
   await expect(openSearch).toHaveText("↓");
+  await expect(openSearch).toHaveCSS("color", "rgb(34, 96, 63)");
   await openSearch.click();
   const dialog = page.getByRole("dialog", { name: "複数ルート検索" });
   await expect(dialog).toBeVisible();
@@ -100,8 +101,8 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await expect(dialog).toBeHidden();
   await expect(line).toHaveCount(1);
   await expect(page.getByRole("button", { name: "ルート詳細" })).toHaveCount(0);
-  await expect(page.getByText("Fixture maps")).toBeVisible();
-  await expect(page.getByText("Fixture walking warning")).toBeVisible();
+  await expect(page.getByText("Fixture maps")).toHaveCount(0);
+  await expect(page.getByText("Fixture walking warning")).toHaveCount(0);
   await expect(line).toHaveAttribute("data-mid-latitude", "0");
 
   await openSearch.click();
@@ -109,6 +110,12 @@ test("shows one route and keeps the previous result after a failed search", asyn
   await page.keyboard.press("Escape");
   await expect(openSearch).toBeFocused();
   await page.getByRole("button", { name: "メニュー", exact: true }).click();
+  await page.getByRole("button", { name: "利用規約" }).click();
+  await expect(page.getByRole("heading", { name: "利用規約" })).toBeVisible();
+  await expect(page.getByText("Fixture maps")).toBeVisible();
+  await expect(page.getByText("Fixture walking warning")).toBeVisible();
+  await page.getByRole("button", { name: "設定に戻る" }).click();
+  await expect(page.getByLabel("言語")).toBeVisible();
   await page.getByRole("button", { name: "ホーム", exact: true }).click();
   await openSearch.click();
   await expect(page.getByLabel("出発地")).toHaveValue("博多駅");
