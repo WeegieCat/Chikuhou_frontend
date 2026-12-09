@@ -11,7 +11,6 @@ import { statusLabels, translator } from "./locale";
 
 const navigationIcons = {
   settings: "M4 6h16M4 12h16M4 18h16",
-  features: "M7 18h11a4 4 0 0 0 0-8h-1a5 5 0 0 0-9.8-1A4.5 4.5 0 0 0 7 18z",
   search: "m3 11 9-8 9 8M6 10v10h4v-6h4v6h4V10",
   status:
     "M13 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6 12l3-4 4-1 2 4 3 1M12 8l-2 6 4 3 1 4m-5-7-3 6",
@@ -35,7 +34,7 @@ const statusIcons: Record<Preferences["status"], string> = {
 
 export function AppScreen() {
   const [view, setView] = useState<keyof typeof navigationIcons>("search");
-  const [termsOpen, setTermsOpen] = useState(false);
+  const [menuPage, setMenuPage] = useState<"terms" | "features">();
   const [routeNotices, setRouteNotices] =
     useState<Pick<SearchResult, "warnings" | "copyrights">>();
   const settings = useSettings();
@@ -60,7 +59,6 @@ export function AppScreen() {
 
   const tabs = {
     settings: t("メニュー", "Menu", "메뉴"),
-    features: t("サブ機能", "Tools", "도구"),
     search: t("ホーム", "Home", "홈"),
     status: t("ステータス", "Status", "이동 유형"),
   };
@@ -92,7 +90,9 @@ export function AppScreen() {
             onRouteNotices={setRouteNotices}
           />
         </div>
-        {view === "features" && <Features language={language} />}
+        {view === "settings" && menuPage === "features" && (
+          <Features language={language} onBack={() => setMenuPage(undefined)} />
+        )}
         {view === "status" && (
           <section className="status-pane" aria-labelledby="app-title">
             <fieldset
@@ -131,7 +131,7 @@ export function AppScreen() {
             </fieldset>
           </section>
         )}
-        {view === "settings" && termsOpen && (
+        {view === "settings" && menuPage === "terms" && (
           <section
             className="tool-pane feature-detail"
             aria-labelledby="terms-title"
@@ -145,7 +145,7 @@ export function AppScreen() {
                   "Back to settings",
                   "설정으로 돌아가기",
                 )}
-                onClick={() => setTermsOpen(false)}
+                onClick={() => setMenuPage(undefined)}
               >
                 <span aria-hidden="true">←</span>
               </button>
@@ -179,7 +179,7 @@ export function AppScreen() {
             <p>{routeNotices?.copyrights || "Powered by Google"}</p>
           </section>
         )}
-        {view === "settings" && !termsOpen && (
+        {view === "settings" && !menuPage && (
           <section className="tool-pane">
             <fieldset
               disabled={settingsBusy}
@@ -228,7 +228,16 @@ export function AppScreen() {
               <button
                 type="button"
                 className="secondary-action"
-                onClick={() => setTermsOpen(true)}
+                onClick={() => setMenuPage("features")}
+              >
+                {t("サブ機能", "Tools", "도구")}
+              </button>
+            </p>
+            <p>
+              <button
+                type="button"
+                className="secondary-action"
+                onClick={() => setMenuPage("terms")}
               >
                 {t("利用規約", "Terms of use", "이용약관")}
               </button>
@@ -247,7 +256,7 @@ export function AppScreen() {
             type="button"
             aria-current={view === tab ? "page" : undefined}
             onClick={() => {
-              setTermsOpen(false);
+              setMenuPage(undefined);
               setView(tab);
             }}
           >
