@@ -48,7 +48,7 @@
 
 - [Qiita: プロダクト解説記事](https://qiita.com/feynman_1729/items/0376d2ad0c97361ad3d0)
 - [Qiita: 推奨ルートのアルゴリズム](https://qiita.com/feynman_1729/items/3eeda5dfe2c4e718666f)
-- [Qiita: Flutter アプリを Next.js アプリへリファクタリングした話](https://qiita.com/feynman_1729/items/e1bdeacf2220908f89bd)
+- [Qiita: FlutterアプリをNext.jsアプリへ移植した話](https://qiita.com/feynman_1729/items/e1bdeacf2220908f89bd)
 - [Qiita: 標高のサンプリング間隔を変えたら推奨ルートまで変わった](https://qiita.com/feynman_1729/items/e34a3892f0a51a975edb)
 - [Qiita: 坂の勾配と長さを考慮したルート選定アルゴリズムを考える](https://qiita.com/feynman_1729/items/70bb4fd03a20fe789369)
 
