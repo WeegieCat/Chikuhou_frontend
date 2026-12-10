@@ -46,7 +46,7 @@
 
 開発の背景や、勾配計算ロジックなどの技術的なアプローチについては、以下の Qiita 記事で詳しく解説しています。
 
-- [Qiita: プロダクト解説記事](https://qiita.com/feynman_1729/items/0376d2ad0c97361ad3d0)
+- [Qiita: プロダクト解説記事](https://qiita.com/feynman_1729/items/f72cdb122c8000bbc59e)
 - [Qiita: 推奨ルートのアルゴリズム](https://qiita.com/feynman_1729/items/3eeda5dfe2c4e718666f)
 - [Qiita: FlutterアプリをNext.jsアプリへ移植した話](https://qiita.com/feynman_1729/items/e1bdeacf2220908f89bd)
 - [Qiita: 標高のサンプリング間隔を変えたら推奨ルートまで変わった](https://qiita.com/feynman_1729/items/e34a3892f0a51a975edb)
